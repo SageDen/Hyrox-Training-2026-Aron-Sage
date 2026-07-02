@@ -31,6 +31,11 @@
   }
   ::selection{background:var(--accent);color:#1a1a1a;}
   .wrap{max-width:920px;margin:0 auto;padding:20px 16px 60px;}
+  .storage-warning{
+    background:#3a2010;border:1px solid var(--danger);color:#f0c9a8;
+    font-size:13px;line-height:1.5;padding:10px 14px;border-radius:var(--radius);
+    margin-bottom:16px;
+  }
 
   /* ---- Header ---- */
   header.app-head{
@@ -210,6 +215,15 @@
   .entry-label{flex:1;font-size:12px;color:var(--steel);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .entry-delete{color:var(--steel);}
   .entry-delete:hover{color:var(--danger);border-color:var(--danger);}
+
+  /* ---- Trainer notes ---- */
+  .note-card{
+    background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent-dim);
+    border-radius:var(--radius);padding:12px 16px;margin-bottom:10px;
+  }
+  .note-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;}
+  .note-date{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--accent);letter-spacing:.3px;}
+  .note-body{font-size:14px;color:#d8d4c8;line-height:1.6;white-space:pre-wrap;}
   .day-badge{
     font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;
     padding:2px 8px;border-radius:10px;border:1px solid var(--border);color:var(--steel);
@@ -390,6 +404,10 @@
 <body>
 <div class="wrap">
 
+  <div class="storage-warning" id="storageWarning" style="display:none;">
+    ⚠ Your browser is blocking local storage, so nothing you enter here will be saved after you leave or reload this page. This usually happens in Private/Incognito windows, or if a browser setting clears site data automatically. Try a normal browser window.
+  </div>
+
   <header class="app-head">
     <div class="brand">
       <h1>HYROX <span>PREP</span></h1>
@@ -407,9 +425,10 @@
   <nav class="tabbar">
     <button class="tab-btn active" data-tab="plan"><span class="num">01</span><span class="label">AI plan</span></button>
     <button class="tab-btn" data-tab="calendar"><span class="num">02</span><span class="label">Calendar</span></button>
-    <button class="tab-btn" data-tab="log"><span class="num">03</span><span class="label">Log</span></button>
-    <button class="tab-btn" data-tab="sim"><span class="num">04</span><span class="label">Simulate</span></button>
-    <button class="tab-btn" data-tab="progress"><span class="num">05</span><span class="label">Progress</span></button>
+    <button class="tab-btn" data-tab="trainer"><span class="num">03</span><span class="label">Trainer notes</span></button>
+    <button class="tab-btn" data-tab="log"><span class="num">04</span><span class="label">Log</span></button>
+    <button class="tab-btn" data-tab="sim"><span class="num">05</span><span class="label">Simulate</span></button>
+    <button class="tab-btn" data-tab="progress"><span class="num">06</span><span class="label">Progress</span></button>
   </nav>
 
   <!-- PLAN -->
@@ -445,6 +464,23 @@
       <div class="cal-week-stat" id="calWeekStat"></div>
     </div>
     <div id="dayList"></div>
+  </section>
+
+  <!-- TRAINER NOTES -->
+  <section class="panel" id="panel-trainer">
+    <h2 class="panel-title">Trainer notes</h2>
+    <form class="log-form" id="trainerForm">
+      <div>
+        <label for="trainerDate">Date</label>
+        <input type="date" id="trainerDate" required>
+      </div>
+      <div class="full">
+        <label for="trainerNote">Note</label>
+        <textarea id="trainerNote" placeholder="Coaching cues, form fixes, things to work on, feedback from your trainer..." style="min-height:100px;" required></textarea>
+      </div>
+      <div class="full"><button type="submit" class="btn">Add note</button></div>
+    </form>
+    <div id="trainerNotesWrap"></div>
   </section>
 
   <!-- LOG -->
@@ -529,6 +565,59 @@
 </div>
 
 <script>
+// ---------------------------------------------------------------
+// STORAGE SHIM — implements the window.storage interface using
+// localStorage, so this file works as a standalone static site
+// (e.g. hosted on GitHub Pages) with no external dependencies.
+// Data is saved per-browser/per-device only.
+// ---------------------------------------------------------------
+window.storage = {
+  async get(key, shared){
+    try{
+      const raw = localStorage.getItem((shared?'shared:':'')+key);
+      if(raw === null) return null;
+      return {key, value: raw, shared: !!shared};
+    }catch(e){ return null; }
+  },
+  async set(key, value, shared){
+    try{
+      localStorage.setItem((shared?'shared:':'')+key, value);
+      return {key, value, shared: !!shared};
+    }catch(e){ return null; }
+  },
+  async delete(key, shared){
+    try{
+      localStorage.removeItem((shared?'shared:':'')+key);
+      return {key, deleted:true, shared: !!shared};
+    }catch(e){ return null; }
+  },
+  async list(prefix, shared){
+    try{
+      prefix = prefix || "";
+      const fullPrefix = (shared?'shared:':'')+prefix;
+      const keys = [];
+      for(let i=0;i<localStorage.length;i++){
+        const k = localStorage.key(i);
+        if(k.startsWith(fullPrefix)) keys.push(shared ? k.slice(7) : k);
+      }
+      return {keys, prefix, shared: !!shared};
+    }catch(e){ return null; }
+  }
+};
+
+// Warns visibly if localStorage is blocked (common in Private/Incognito
+// windows or locked-down browsers) instead of silently failing to save.
+(function checkStorageHealth(){
+  try{
+    const testKey = "__hyrox_storage_test__";
+    localStorage.setItem(testKey, "1");
+    localStorage.removeItem(testKey);
+  }catch(e){
+    const banner = document.getElementById("storageWarning");
+    if(banner) banner.style.display = "block";
+  }
+})();
+
 // ---------------------------------------------------------------
 // DATA
 // ---------------------------------------------------------------
@@ -697,6 +786,7 @@ let state = {
   planCompletion: {},
   logs: [],
   calendar: {},
+  trainerNotes: [],
 };
 let uiWeek = 1;
 let saveTimer = null;
@@ -769,6 +859,7 @@ document.querySelectorAll(".tab-btn").forEach(btn=>{
     document.getElementById("panel-"+btn.dataset.tab).classList.add("active");
     if(btn.dataset.tab === "progress") renderProgress();
     if(btn.dataset.tab === "calendar") renderCalendar();
+    if(btn.dataset.tab === "trainer") renderTrainerNotes();
   });
 });
 
@@ -850,6 +941,9 @@ function sessionEditFormHTML(s, saveLabel){
 }
 function escapeAttr(str){
   return String(str||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;");
+}
+function escapeHtml(str){
+  return String(str||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 }
 
 function renderPlan(){
@@ -1038,7 +1132,7 @@ function entryFieldsHTML(key, entry){
   return `
     <div class="entry-head">
       <button class="complete-check${entry.done?' on':''}" data-action="toggle">✓</button>
-      <span class="entry-label">${entry.activity ? escapeAttr(entry.activity) : 'New entry'}</span>
+      <span class="entry-label">${entry.activity ? escapeHtml(entry.activity) : 'New entry'}</span>
       <button class="icon-btn entry-delete" data-action="delete" aria-label="Delete entry">✕</button>
     </div>
     <div class="day-fields">
@@ -1163,6 +1257,52 @@ document.getElementById("jumpTodayBtn").addEventListener("click", ()=>{
   uiCalWeek = calWeekIndexForToday();
   renderCalendar();
 });
+
+// ---------------------------------------------------------------
+// TRAINER NOTES TAB
+// ---------------------------------------------------------------
+document.getElementById("trainerDate").value = new Date().toISOString().slice(0,10);
+
+document.getElementById("trainerForm").addEventListener("submit", (e)=>{
+  e.preventDefault();
+  const date = document.getElementById("trainerDate").value;
+  const text = document.getElementById("trainerNote").value.trim();
+  if(!text) return;
+  state.trainerNotes.push({
+    id: Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    date, text
+  });
+  saveState();
+  document.getElementById("trainerForm").reset();
+  document.getElementById("trainerDate").value = new Date().toISOString().slice(0,10);
+  renderTrainerNotes();
+});
+
+function renderTrainerNotes(){
+  const wrap = document.getElementById("trainerNotesWrap");
+  if(!state.trainerNotes || state.trainerNotes.length===0){
+    wrap.innerHTML = `<div class="empty-state">No trainer notes yet. Add your first one above.</div>`;
+    return;
+  }
+  const sorted = [...state.trainerNotes].sort((a,b)=> b.date.localeCompare(a.date) || (b.id > a.id ? 1 : -1));
+  wrap.innerHTML = sorted.map(n=>`
+    <div class="note-card">
+      <div class="note-head">
+        <span class="note-date">${new Date(n.date+"T00:00:00").toLocaleDateString('en-US',{weekday:'short', month:'short', day:'numeric', year:'numeric'})}</span>
+        <button class="icon-btn note-delete" data-id="${n.id}" aria-label="Delete note">✕</button>
+      </div>
+      <div class="note-body">${escapeHtml(n.text)}</div>
+    </div>
+  `).join("");
+  wrap.querySelectorAll(".note-delete").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      if(!confirm("Delete this note?")) return;
+      state.trainerNotes = state.trainerNotes.filter(n=>n.id !== btn.dataset.id);
+      saveState();
+      renderTrainerNotes();
+    });
+  });
+}
 
 // ---------------------------------------------------------------
 // LOG TAB
@@ -1593,9 +1733,9 @@ document.getElementById("regenPlanBtn").addEventListener("click", ()=>{
 // RESET ALL
 // ---------------------------------------------------------------
 document.getElementById("resetAllBtn").addEventListener("click", async ()=>{
-  if(!confirm("This will erase your plan edits and progress, logs, calendar entries, and race date. Continue?")) return;
+  if(!confirm("This will erase your plan edits and progress, logs, calendar entries, trainer notes, and race date. Continue?")) return;
   const defaultRaceDate = "2026-11-14";
-  state = {raceDate:defaultRaceDate, raceLocation:"Denver, CO", planCompletion:{}, logs:[], calendar:{}, plan: generatePlan(weeksUntilRace(defaultRaceDate))};
+  state = {raceDate:defaultRaceDate, raceLocation:"Denver, CO", planCompletion:{}, logs:[], calendar:{}, trainerNotes:[], plan: generatePlan(weeksUntilRace(defaultRaceDate))};
   await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
   raceDateInput.value = state.raceDate;
   raceLocationInput.value = state.raceLocation;
@@ -1606,6 +1746,7 @@ document.getElementById("resetAllBtn").addEventListener("click", async ()=>{
   renderCountdown();
   renderPlan();
   renderLog();
+  renderTrainerNotes();
   renderProgress();
 });
 
@@ -1620,6 +1761,9 @@ document.getElementById("resetAllBtn").addEventListener("click", async ()=>{
   }
   if(!state.calendar){
     state.calendar = {};
+  }
+  if(!state.trainerNotes){
+    state.trainerNotes = [];
   }
   if(!state.plan){
     state.plan = generatePlan(weeksUntilRace(state.raceDate));

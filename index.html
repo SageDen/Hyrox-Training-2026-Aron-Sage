@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HYROX PREP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#191815;
+    --surface:#211f1b;
+    --surface-2:#2b2822;
+    --border:#3a372e;
+    --chalk:#efece2;
+    --steel:#9b988c;
+    --accent:#ff5a1f;
+    --accent-dim:#c94c1c;
+    --success:#7fa05e;
+    --danger:#c1443a;
+    --radius:6px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--chalk);
+    font-family:'IBM Plex Sans',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--accent);color:#1a1a1a;}
+  .wrap{max-width:920px;margin:0 auto;padding:20px 16px 60px;}
+
+  /* ---- Header ---- */
+  header.app-head{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    padding-bottom:18px;
+    border-bottom:3px solid var(--accent);
+    margin-bottom:22px;
+  }
+  .brand h1{
+    font-family:'Oswald',sans-serif;
+    font-weight:700;
+    font-size:34px;
+    letter-spacing:1px;
+    margin:0;
+    text-transform:uppercase;
+  }
+  .brand h1 span{color:var(--accent);}
+  .brand p{
+    margin:2px 0 0;
+    color:var(--steel);
+    font-size:13px;
+    letter-spacing:.5px;
+    text-transform:uppercase;
+  }
+  .race-box{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:10px 14px;
+    text-align:right;
+    min-width:190px;
+  }
+  .race-box label{
+    display:block;
+    font-size:10px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--steel);
+    margin-bottom:4px;
+  }
+  .race-box input[type=date], .race-box input[type=text]{
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    color:var(--chalk);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    padding:5px 8px;
+    border-radius:4px;
+    margin-bottom:6px;
+    width:100%;
+  }
+  .countdown{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:22px;
+    font-weight:600;
+    color:var(--accent);
+  }
+  .countdown small{font-size:11px;color:var(--steel);display:block;font-weight:400;letter-spacing:1px;}
+
+  /* ---- Tabs ---- */
+  .tabbar{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap;}
+  .tab-btn{
+    flex:1 1 130px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    color:var(--steel);
+    padding:10px 8px;
+    border-radius:var(--radius);
+    cursor:pointer;
+    font-family:'IBM Plex Sans',sans-serif;
+    text-align:left;
+    transition:border-color .15s,color .15s;
+  }
+  .tab-btn .num{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--accent-dim);
+    font-size:11px;
+    display:block;
+  }
+  .tab-btn .label{
+    font-family:'Oswald',sans-serif;
+    text-transform:uppercase;
+    font-size:15px;
+    letter-spacing:.5px;
+    color:var(--chalk);
+  }
+  .tab-btn.active{border-color:var(--accent);background:var(--surface-2);}
+  .tab-btn.active .num{color:var(--accent);}
+
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  h2.panel-title{
+    font-family:'Oswald',sans-serif;
+    text-transform:uppercase;
+    font-size:20px;
+    letter-spacing:.5px;
+    margin:0 0 14px;
+    padding-left:10px;
+    border-left:4px solid var(--accent);
+  }
+  .plan-head-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;}
+  .plan-head-row h2.panel-title{margin-bottom:0;}
+  .plan-head-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .plan-span-note{font-size:12px;color:var(--steel);}
+
+  /* ---- Plan tab ---- */
+  .week-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:16px;}
+  .week-chip{
+    flex:0 0 auto;
+    width:46px;height:46px;
+    border-radius:50%;
+    border:1px solid var(--border);
+    background:var(--surface);
+    color:var(--steel);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    position:relative;
+  }
+  .week-chip.active{border-color:var(--accent);color:var(--chalk);background:var(--surface-2);}
+  .week-chip.done::after{
+    content:'';
+    position:absolute;bottom:-2px;right:-2px;
+    width:10px;height:10px;border-radius:50%;
+    background:var(--success);border:2px solid var(--bg);
+  }
+  .week-focus{color:var(--steel);font-size:13px;margin-bottom:16px;letter-spacing:.3px;}
+  .week-focus b{color:var(--chalk);}
+  .week-focus-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;}
+  .week-focus-row .week-focus{margin-bottom:12px;flex:1 1 200px;}
+  .focus-edit-row{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+  .focus-edit-row input{
+    flex:1 1 200px;background:var(--surface-2);border:1px solid var(--border);color:var(--chalk);
+    padding:7px 10px;border-radius:4px;font-family:'IBM Plex Sans',sans-serif;font-size:13px;
+  }
+  .session-actions{display:flex;gap:6px;flex:0 0 auto;}
+  .icon-btn{
+    width:26px;height:26px;border-radius:4px;border:1px solid var(--border);background:var(--surface-2);
+    color:var(--steel);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;
+  }
+  .icon-btn:hover{color:var(--chalk);border-color:var(--steel);}
+  .session-edit-form{display:flex;flex-direction:column;gap:8px;}
+  .session-edit-form label{font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:var(--steel);}
+  .session-edit-form input, .session-edit-form textarea{
+    width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--chalk);
+    padding:8px 10px;border-radius:4px;font-family:'IBM Plex Sans',sans-serif;font-size:14px;
+  }
+  .session-edit-form textarea{min-height:100px;resize:vertical;font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.6;}
+  .session-edit-form .row2{display:flex;gap:8px;}
+  .session-edit-actions{display:flex;gap:8px;margin-top:2px;}
+  #addSessionBtn{width:100%;margin-top:4px;}
+
+  /* ---- Calendar tab ---- */
+  .cal-week-stat{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--steel);white-space:nowrap;}
+  .cal-week-stat b{color:var(--accent);}
+  .day-card{
+    background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--border);
+    border-radius:var(--radius);padding:12px 16px;margin-bottom:10px;
+  }
+  .day-card.is-today{border-left-color:var(--accent);}
+  .day-card.is-race{border-left-color:var(--danger);}
+  .day-card.is-done{border-left-color:var(--success);}
+  .day-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;}
+  .day-head-left{display:flex;align-items:center;gap:10px;}
+  .day-date{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:15px;letter-spacing:.3px;}
+  .day-date .dow{color:var(--steel);font-size:12px;margin-right:6px;}
+  .entry-count{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--steel);}
+  .entry-list{display:flex;flex-direction:column;gap:10px;margin-bottom:10px;}
+  .entry-card{background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:10px 12px;}
+  .entry-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .entry-label{flex:1;font-size:12px;color:var(--steel);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .entry-delete{color:var(--steel);}
+  .entry-delete:hover{color:var(--danger);border-color:var(--danger);}
+  .day-badge{
+    font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;
+    padding:2px 8px;border-radius:10px;border:1px solid var(--border);color:var(--steel);
+  }
+  .day-badge.today{border-color:var(--accent);color:var(--accent);}
+  .day-badge.race{border-color:var(--danger);color:var(--danger);}
+  .day-fields{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:8px;}
+  .day-fields .full{grid-column:1/-1;}
+  .day-fields label{display:block;font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:var(--steel);margin-bottom:4px;}
+  .day-fields input, .day-fields select, .day-fields textarea{
+    width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--chalk);
+    padding:7px 9px;border-radius:4px;font-family:'IBM Plex Sans',sans-serif;font-size:13px;
+  }
+  .day-fields textarea{min-height:40px;resize:vertical;}
+  @media(max-width:560px){
+    .day-fields{grid-template-columns:1fr 1fr;}
+  }
+
+  .session-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-left:3px solid var(--accent-dim);
+    border-radius:var(--radius);
+    padding:14px 16px;
+    margin-bottom:10px;
+  }
+  .session-card.complete{border-left-color:var(--success);opacity:.75;}
+  .session-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .session-tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    letter-spacing:1px;
+    color:var(--accent);
+    text-transform:uppercase;
+  }
+  .session-head h3{
+    font-family:'Oswald',sans-serif;
+    font-size:17px;
+    margin:2px 0 8px;
+    text-transform:uppercase;
+    letter-spacing:.3px;
+  }
+  .session-card ul{margin:0;padding-left:18px;font-size:14px;line-height:1.65;color:#d8d4c8;}
+  .complete-check{
+    flex:0 0 auto;
+    width:26px;height:26px;
+    border-radius:50%;
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    color:transparent;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;
+  }
+  .complete-check.on{background:var(--success);border-color:var(--success);color:#16210f;}
+
+  /* ---- Log tab ---- */
+  .import-box{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:14px 16px;margin-bottom:16px;
+  }
+  .import-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .import-help{
+    font-size:13px;color:var(--steel);line-height:1.6;margin:0 0 12px;
+    display:none;
+  }
+  .import-help.open{display:block;}
+  .import-help b{color:var(--chalk);}
+  input.file-input{
+    width:100%;background:var(--surface-2);border:1px dashed var(--border);color:var(--steel);
+    padding:10px;border-radius:4px;font-size:13px;
+  }
+  table.import-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px;}
+  table.import-table th{text-align:left;color:var(--steel);font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:6px;border-bottom:1px solid var(--border);}
+  table.import-table td{padding:6px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  table.import-table select, table.import-table input{
+    background:var(--surface-2);border:1px solid var(--border);color:var(--chalk);
+    padding:5px 6px;border-radius:4px;font-size:12px;width:100%;
+  }
+  .import-row-bad td{color:var(--danger);}
+  .import-actions{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap;}
+  .import-actions label{font-size:11px;color:var(--steel);text-transform:uppercase;letter-spacing:.5px;}
+  .import-actions input[type=date]{background:var(--surface-2);border:1px solid var(--border);color:var(--chalk);padding:6px 8px;border-radius:4px;}
+
+  .log-form{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:16px;margin-bottom:20px;
+    display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  }
+  .log-form .full{grid-column:1/-1;}
+  .log-form label{display:block;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--steel);margin-bottom:5px;}
+  .log-form select, .log-form input, .log-form textarea{
+    width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--chalk);
+    padding:8px 10px;border-radius:4px;font-family:'IBM Plex Sans',sans-serif;font-size:14px;
+  }
+  .log-form input[type=text].mono, .log-form input.mono{font-family:'IBM Plex Mono',monospace;}
+  .log-form textarea{resize:vertical;min-height:44px;}
+  .btn{
+    background:var(--accent);color:#1a1200;border:none;
+    padding:10px 18px;border-radius:4px;font-family:'Oswald',sans-serif;
+    text-transform:uppercase;letter-spacing:.5px;font-size:14px;font-weight:600;cursor:pointer;
+  }
+  .btn:hover{background:var(--accent-dim);}
+  .btn.ghost{background:transparent;border:1px solid var(--border);color:var(--steel);}
+  .btn.ghost:hover{color:var(--chalk);border-color:var(--steel);}
+  .btn.small{padding:5px 10px;font-size:11px;}
+
+  .pr-strip{display:flex;gap:8px;overflow-x:auto;margin-bottom:18px;padding-bottom:6px;}
+  .pr-card{
+    flex:0 0 auto;min-width:108px;
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:8px 10px;
+  }
+  .pr-card .pname{font-size:10px;color:var(--steel);text-transform:uppercase;letter-spacing:.5px;}
+  .pr-card .ptime{font-family:'IBM Plex Mono',monospace;font-size:16px;color:var(--accent);margin-top:2px;}
+  .pr-card .ptime.empty{color:var(--border);}
+
+  table.log-table{width:100%;border-collapse:collapse;font-size:13px;}
+  table.log-table th{
+    text-align:left;color:var(--steel);font-size:10px;text-transform:uppercase;letter-spacing:.5px;
+    padding:6px 8px;border-bottom:1px solid var(--border);
+  }
+  table.log-table td{padding:8px;border-bottom:1px solid var(--border);}
+  table.log-table td.time{font-family:'IBM Plex Mono',monospace;color:var(--chalk);}
+  table.log-table tr.is-pr td.time{color:var(--accent);font-weight:600;}
+  .empty-state{color:var(--steel);font-size:13px;padding:20px 0;text-align:center;}
+
+  /* ---- Simulator ---- */
+  .course-map{display:flex;align-items:center;overflow-x:auto;padding:14px 4px 20px;margin-bottom:10px;}
+  .cp{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;width:52px;position:relative;}
+  .cp .dot{
+    width:14px;height:14px;border-radius:50%;background:var(--surface-2);border:2px solid var(--border);
+    z-index:1;
+  }
+  .cp.run .dot{width:8px;height:8px;background:var(--border);}
+  .cp.active .dot{background:var(--accent);border-color:var(--accent);}
+  .cp.done .dot{background:var(--success);border-color:var(--success);}
+  .cp .line{position:absolute;top:6px;left:-50%;width:100%;height:2px;background:var(--border);z-index:0;}
+  .cp.done .line, .cp.active .line{background:var(--success);}
+  .cp:first-child .line{display:none;}
+  .cp .cplabel{font-size:9px;color:var(--steel);text-align:center;margin-top:6px;line-height:1.2;}
+  .cp.active .cplabel{color:var(--accent);font-weight:600;}
+
+  .sim-display{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:24px;text-align:center;margin-bottom:16px;
+  }
+  .sim-current-tag{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);}
+  .sim-current{font-family:'Oswald',sans-serif;font-size:26px;text-transform:uppercase;margin:4px 0 14px;}
+  .sim-timer{font-family:'IBM Plex Mono',monospace;font-size:56px;font-weight:600;letter-spacing:1px;}
+  .sim-sub{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--steel);margin-top:4px;}
+  .sim-controls{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap;}
+
+  .splits{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:6px 0;}
+  .split-row{display:flex;justify-content:space-between;padding:6px 14px;font-size:13px;border-bottom:1px solid var(--border);}
+  .split-row:last-child{border-bottom:none;}
+  .split-row .sname{color:var(--steel);}
+  .split-row .stime{font-family:'IBM Plex Mono',monospace;color:var(--chalk);}
+
+  /* ---- Progress ---- */
+  .stat-row{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+  .stat-box{flex:1 1 140px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;}
+  .stat-box .n{font-family:'IBM Plex Mono',monospace;font-size:26px;color:var(--accent);}
+  .stat-box .l{font-size:11px;color:var(--steel);text-transform:uppercase;letter-spacing:.5px;margin-top:2px;}
+  .chart-controls{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:10px;}
+  .chart-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;height:260px;margin-bottom:20px;}
+  .pr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;}
+
+  footer.app-foot{margin-top:30px;text-align:center;}
+
+  @media(max-width:520px){
+    .sim-timer{font-size:42px;}
+    .log-form{grid-template-columns:1fr;}
+    .brand h1{font-size:26px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="app-head">
+    <div class="brand">
+      <h1>HYROX <span>PREP</span></h1>
+      <p>8-week beginner build</p>
+    </div>
+    <div class="race-box">
+      <label for="raceDateInput">Race date</label>
+      <input type="date" id="raceDateInput">
+      <label for="raceLocationInput" style="margin-top:2px;">Location</label>
+      <input type="text" id="raceLocationInput" placeholder="City, State">
+      <div class="countdown" id="countdownDisplay">— <small>set a date</small></div>
+    </div>
+  </header>
+
+  <nav class="tabbar">
+    <button class="tab-btn active" data-tab="plan"><span class="num">01</span><span class="label">AI plan</span></button>
+    <button class="tab-btn" data-tab="calendar"><span class="num">02</span><span class="label">Calendar</span></button>
+    <button class="tab-btn" data-tab="log"><span class="num">03</span><span class="label">Log</span></button>
+    <button class="tab-btn" data-tab="sim"><span class="num">04</span><span class="label">Simulate</span></button>
+    <button class="tab-btn" data-tab="progress"><span class="num">05</span><span class="label">Progress</span></button>
+  </nav>
+
+  <!-- PLAN -->
+  <section class="panel active" id="panel-plan">
+    <div class="plan-head-row">
+      <h2 class="panel-title">AI plan</h2>
+      <div class="plan-head-actions">
+        <span class="plan-span-note" id="planSpanNote"></span>
+        <button class="btn ghost small" id="regenPlanBtn">Regenerate to race date</button>
+      </div>
+    </div>
+    <div class="week-strip" id="weekStrip"></div>
+    <div class="week-focus-row">
+      <div class="week-focus" id="weekFocus"></div>
+      <button class="btn ghost small" id="editFocusBtn">Edit focus</button>
+    </div>
+    <div id="sessionList"></div>
+    <button class="btn ghost" id="addSessionBtn">Add session</button>
+  </section>
+
+  <!-- CALENDAR -->
+  <section class="panel" id="panel-calendar">
+    <div class="plan-head-row">
+      <h2 class="panel-title">Calendar</h2>
+      <div class="plan-head-actions">
+        <span class="plan-span-note" id="calSpanNote"></span>
+        <button class="btn ghost small" id="jumpTodayBtn">Jump to today</button>
+      </div>
+    </div>
+    <div class="week-strip" id="calWeekStrip"></div>
+    <div class="week-focus-row">
+      <div class="week-focus" id="calWeekRange"></div>
+      <div class="cal-week-stat" id="calWeekStat"></div>
+    </div>
+    <div id="dayList"></div>
+  </section>
+
+  <!-- LOG -->
+  <section class="panel" id="panel-log">
+    <h2 class="panel-title">Workout log</h2>
+    <div class="pr-strip" id="prStrip"></div>
+
+    <div class="import-box" id="importBox">
+      <div class="import-head">
+        <div>
+          <div class="session-tag">Import</div>
+          <h3 style="font-family:'Oswald',sans-serif;font-size:16px;text-transform:uppercase;margin:2px 0 4px;">From Garmin Connect</h3>
+        </div>
+        <button class="btn ghost small" id="importToggle">How it works</button>
+      </div>
+      <div class="import-help" id="importHelp">
+        Garmin doesn't offer live sync to a local app — their data API is enterprise-only. But you can still pull your times in: on Garmin Connect, open the activity, hit lap during the workout at each station transition, then use <b>Export CSV</b> (or Activities → Export → CSV from your data export) to download the lap table. Upload it below and map each lap to an exercise.
+      </div>
+      <input type="file" id="garminFile" accept=".csv" class="file-input">
+      <div id="importPreviewWrap"></div>
+    </div>
+
+    <form class="log-form" id="logForm">
+      <div>
+        <label for="logExercise">Exercise</label>
+        <select id="logExercise"></select>
+      </div>
+      <div>
+        <label for="logDate">Date</label>
+        <input type="date" id="logDate" required>
+      </div>
+      <div>
+        <label for="logTime">Time (mm:ss)</label>
+        <input type="text" class="mono" id="logTime" placeholder="04:35 or 1:04:35" pattern="([0-9]{1,2}:)?[0-9]{1,2}:[0-5][0-9]" required>
+      </div>
+      <div>
+        <label for="logReps">Reps / load (optional)</label>
+        <input type="text" id="logReps" placeholder="e.g. 100 wall balls @ 6kg">
+      </div>
+      <div class="full">
+        <label for="logNotes">Notes</label>
+        <textarea id="logNotes" placeholder="How it felt, pacing, anything to remember"></textarea>
+      </div>
+      <div class="full"><button type="submit" class="btn">Add entry</button></div>
+    </form>
+    <div id="logTableWrap"></div>
+  </section>
+
+  <!-- SIMULATOR -->
+  <section class="panel" id="panel-sim">
+    <h2 class="panel-title">Race simulator</h2>
+    <div class="course-map" id="courseMap"></div>
+    <div class="sim-display">
+      <div class="sim-current-tag" id="simTag">READY</div>
+      <div class="sim-current" id="simCurrent">Run 1 · 1km</div>
+      <div class="sim-timer" id="simTimer">00:00.0</div>
+      <div class="sim-sub" id="simTotal">Total 00:00.0</div>
+      <div class="sim-controls">
+        <button class="btn" id="simStartBtn">Start</button>
+        <button class="btn ghost" id="simNextBtn" disabled>Next station</button>
+        <button class="btn ghost" id="simResetBtn">Reset</button>
+      </div>
+    </div>
+    <div class="splits" id="splitsBox"></div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section class="panel" id="panel-progress">
+    <h2 class="panel-title">Progress</h2>
+    <div class="stat-row" id="statRow"></div>
+    <div class="chart-controls">
+      <select id="chartExercise"></select>
+    </div>
+    <div class="chart-box"><canvas id="progressChart"></canvas></div>
+    <h3 style="font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:15px;color:var(--steel);margin-bottom:10px;">Personal records</h3>
+    <div class="pr-grid" id="prGrid"></div>
+  </section>
+
+  <footer class="app-foot">
+    <button class="btn ghost small" id="resetAllBtn">Reset all data</button>
+  </footer>
+</div>
+
+<script>
+// ---------------------------------------------------------------
+// DATA
+// ---------------------------------------------------------------
+const STATIONS = [
+  {key:"skierg", name:"SkiErg", dist:"1000m"},
+  {key:"sled_push", name:"Sled Push", dist:"50m"},
+  {key:"sled_pull", name:"Sled Pull", dist:"50m"},
+  {key:"burpee_bj", name:"Burpee Broad Jumps", dist:"80m"},
+  {key:"row", name:"Rowing", dist:"1000m"},
+  {key:"farmers", name:"Farmers Carry", dist:"200m"},
+  {key:"lunges", name:"Sandbag Lunges", dist:"100m"},
+  {key:"wallballs", name:"Wall Balls", dist:"75-100 reps"},
+];
+const EXTRA_EXERCISES = [
+  {key:"run1k", name:"1km Run", dist:""},
+  {key:"fullrace", name:"Full race simulation", dist:""},
+];
+const ALL_EXERCISES = [...STATIONS, ...EXTRA_EXERCISES];
+
+const RACE_SEQUENCE = [
+  {type:"run", key:"run1k", label:"Run 1", dist:"1km"},
+  {type:"station", key:"skierg", label:"SkiErg", dist:"1000m"},
+  {type:"run", key:"run1k", label:"Run 2", dist:"1km"},
+  {type:"station", key:"sled_push", label:"Sled Push", dist:"50m"},
+  {type:"run", key:"run1k", label:"Run 3", dist:"1km"},
+  {type:"station", key:"sled_pull", label:"Sled Pull", dist:"50m"},
+  {type:"run", key:"run1k", label:"Run 4", dist:"1km"},
+  {type:"station", key:"burpee_bj", label:"Burpee Broad Jumps", dist:"80m"},
+  {type:"run", key:"run1k", label:"Run 5", dist:"1km"},
+  {type:"station", key:"row", label:"Rowing", dist:"1000m"},
+  {type:"run", key:"run1k", label:"Run 6", dist:"1km"},
+  {type:"station", key:"farmers", label:"Farmers Carry", dist:"200m"},
+  {type:"run", key:"run1k", label:"Run 7", dist:"1km"},
+  {type:"station", key:"lunges", label:"Sandbag Lunges", dist:"100m"},
+  {type:"run", key:"run1k", label:"Run 8", dist:"1km"},
+  {type:"station", key:"wallballs", label:"Wall Balls", dist:"75-100 reps"},
+];
+
+const FOUNDATION_VARIANTS = [
+{focus:"Foundation — technique & base", sessions:[
+  {tag:"Station", title:"Technique day", ex:["SkiErg technique — 4 x 250m easy, focus on form","Sled push (light load) — 4 x 10m","Sled pull (light load) — 4 x 10m","Wall ball technique — 3 x 15 reps, light ball"]},
+  {tag:"Run", title:"Easy base run", ex:["20-25 min easy, conversational pace","4 x 100m relaxed strides to finish"]},
+  {tag:"Strength", title:"Full-body strength", ex:["Goblet squats — 3 x 12","Farmers carry — 3 x 40m moderate","Sandbag lunges — 2 x 20m light","Rowing — 3 x 250m easy","Burpees — 3 x 10"]},
+  {tag:"Hybrid", title:"Hybrid intro", ex:["500m row","20 wall balls","400m run","20 lunges (each leg)","400m run — easy pace, focus on transitions"]},
+]},
+{focus:"Foundation — build volume", sessions:[
+  {tag:"Station", title:"Station volume", ex:["SkiErg — 5 x 300m","Sled push — 4 x 15m","Sled pull — 4 x 15m","Wall balls — 4 x 20 reps"]},
+  {tag:"Run", title:"Base run + strides", ex:["30 min easy","6 x 150m strides"]},
+  {tag:"Strength", title:"Full-body strength", ex:["Squats — 4 x 10","Farmers carry — 4 x 50m","Sandbag lunges — 3 x 25m","Rowing — 4 x 300m","Burpees — 4 x 12"]},
+  {tag:"Hybrid", title:"Hybrid build", ex:["750m row","30 wall balls","500m run","30 lunges","500m run","20 burpee broad jumps"]},
+]},
+{focus:"Foundation — aerobic capacity", sessions:[
+  {tag:"Station", title:"Aerobic stations", ex:["SkiErg — 6 x 300m steady","Rowing — 6 x 300m steady","Wall balls — 5 x 20 reps, moderate pace"]},
+  {tag:"Run", title:"Long easy run", ex:["35-40 min easy, flat route","Finish with 4 x 100m strides"]},
+  {tag:"Strength", title:"Posterior chain strength", ex:["Romanian deadlifts — 4 x 10","Farmers carry — 4 x 50m","Sandbag lunges — 3 x 25m","Burpees — 4 x 12"]},
+  {tag:"Hybrid", title:"Steady hybrid", ex:["1km row","40 wall balls","1km run","30 lunges — controlled, steady effort throughout"]},
+]},
+];
+
+const BUILD_VARIANTS = [
+{focus:"Build — increase intensity", sessions:[
+  {tag:"Station", title:"Station intensity", ex:["SkiErg — 6 x 300m moderate-hard, 60s rest","Sled push — 5 x 20m heavier load","Sled pull — 5 x 20m","Wall balls — 5 x 20 reps"]},
+  {tag:"Run", title:"Interval run", ex:["6 x 400m at 5k pace","90s rest between reps"]},
+  {tag:"Strength", title:"Loaded strength", ex:["Squats — 4 x 8 heavier","Farmers carry — 4 x 60m heavy","Sandbag lunges — 4 x 30m","Rowing — 5 x 300m","Burpee broad jumps — 4 x 15m"]},
+  {tag:"Hybrid", title:"Race-order practice", ex:["1km run","1000m ski","1km run","40 wall balls","1km run","40 lunges — practice race order"]},
+]},
+{focus:"Build — compromised running", sessions:[
+  {tag:"Hybrid", title:"Compromised run", ex:["4 rounds: 400m run + 20 wall balls","Minimal rest between rounds"]},
+  {tag:"Run", title:"Threshold run", ex:["5 x 600m at threshold pace","Full recovery between reps"]},
+  {tag:"Station", title:"Station circuit", ex:["3 rounds:","Sled push 40m","Sled pull 40m","Farmers carry 80m","Burpee broad jumps 40m","Row 500m"]},
+  {tag:"Sim", title:"Half-Hyrox simulation", ex:["Run + SkiErg","Run + Sled Push","Run + Sled Pull","Run + Burpee Broad Jumps — first half of race, race pace"]},
+]},
+{focus:"Build — race-pace stations", sessions:[
+  {tag:"Station", title:"Race-pace stations", ex:["SkiErg 1000m time trial","Sled push @ race weight — 2 x 50m","Sled pull @ race weight — 2 x 50m"]},
+  {tag:"Run", title:"Goal-pace intervals", ex:["4 x 1km at goal race pace","2 min rest between reps"]},
+  {tag:"Station", title:"Loaded carries", ex:["Farmers carry 200m x 3 @ race weight","Sandbag lunges 100m x 3","Wall balls — 100 reps for time"]},
+  {tag:"Sim", title:"Second-half simulation", ex:["Run + Row","Run + Farmers Carry","Run + Sandbag Lunges","Run + Wall Balls — second half of race, race pace"]},
+]},
+{focus:"Build — strength & power", sessions:[
+  {tag:"Strength", title:"Heavy strength", ex:["Squats — 5 x 6 heavy","Deadlifts — 4 x 6","Weighted lunges — 4 x 20m","Farmers carry — 4 x 60m heavy"]},
+  {tag:"Run", title:"Hill repeats", ex:["8 x 200m uphill hard","Walk down recovery"]},
+  {tag:"Station", title:"Power stations", ex:["Burpee broad jumps — 5 x 15m fast","Sled push — 5 x 20m heavy","Wall balls — 5 x 20 unbroken"]},
+  {tag:"Hybrid", title:"Mixed intervals", ex:["5 rounds: 300m row + 15 wall balls + 200m run","60s rest between rounds"]},
+]},
+];
+
+const PEAK_VARIANTS = [
+{focus:"Peak — highest volume", sessions:[
+  {tag:"Station", title:"Station run-through", ex:["@ race weights, minimal rest between:","SkiErg 1000m","Sled push 50m","Sled pull 50m","Burpee broad jumps 80m"]},
+  {tag:"Run", title:"Race-pace repeats", ex:["8 x 400m at race pace"]},
+  {tag:"Station", title:"Time trials", ex:["Row 1000m time trial","Farmers carry 200m x 2","Sandbag lunges 100m x 2","Wall balls — 100 reps for time"]},
+  {tag:"Sim", title:"3/4 race simulation", ex:["First 6 stations + connecting runs at race effort"]},
+]},
+{focus:"Peak — full simulation", sessions:[
+  {tag:"Station", title:"Technique refresh", ex:["Light technique work on your 2 weakest stations","10 min each, no fatigue"]},
+  {tag:"Run", title:"Sharpening run", ex:["3 x 1km at goal pace","Full recovery between reps"]},
+  {tag:"Strength", title:"Mobility + light circuit", ex:["Mobility flow — 15 min","Light full-body circuit — 2 rounds easy"]},
+  {tag:"Sim", title:"FULL race simulation", ex:["All 8 stations + 8km running","Race gear, race nutrition, 90% effort"]},
+]},
+];
+
+const TAPER_DELOAD = {focus:"Taper — deload", sessions:[
+  {tag:"Station", title:"Light stations", ex:["SkiErg — 3 x 250m easy","Wall balls — 3 x 15 reps easy","Sled push — 2 x 20m light"]},
+  {tag:"Run", title:"Easy run", ex:["20 min easy, well below race pace"]},
+  {tag:"Strength", title:"Mobility", ex:["Mobility flow — 15-20 min","No loaded strength work this week"]},
+  {tag:"Sim", title:"Short sharpener", ex:["Run + 1 station of your choice, 2 rounds, easy-moderate effort"]},
+]};
+const TAPER_RACE = {focus:"Taper — race week", sessions:[
+  {tag:"Station", title:"Easy touch", ex:["10 min each on 2 stations, easy — no fatigue"]},
+  {tag:"Run", title:"Easy shakeout", ex:["20 min easy run + a few relaxed strides"]},
+  {tag:"Rest", title:"Rest or light mobility", ex:["Full rest, or 10-15 min gentle mobility"]},
+  {tag:"Race", title:"Race day", ex:["Trust the training. Pace the first 3 stations conservatively.","Good luck!"]},
+]};
+
+// Builds a full periodized plan sized to however many weeks remain before the race:
+// ~40% foundation, ~40% build, ~20% peak, then a taper week (two if the block is long enough).
+function generatePlan(numWeeks){
+  numWeeks = Math.max(1, Math.round(numWeeks));
+  const clone = (w)=> JSON.parse(JSON.stringify(w));
+
+  if(numWeeks === 1) return [clone(TAPER_RACE)];
+  if(numWeeks === 2) return [clone(TAPER_DELOAD), clone(TAPER_RACE)];
+
+  const taperWeeks = numWeeks >= 10 ? 2 : 1;
+  let remaining = numWeeks - taperWeeks;
+  let foundationCount = Math.max(1, Math.round(remaining * 0.4));
+  let buildCount = Math.max(1, Math.round(remaining * 0.4));
+  let peakCount = remaining - foundationCount - buildCount;
+  if(peakCount < 1){
+    peakCount = 1;
+    if(foundationCount + buildCount + peakCount > remaining){
+      if(buildCount > 1) buildCount--;
+      else if(foundationCount > 1) foundationCount--;
+    }
+  }
+  // absorb any rounding remainder into the build phase
+  const diff = remaining - (foundationCount + buildCount + peakCount);
+  buildCount += diff;
+
+  const weeks = [];
+  for(let i=0;i<foundationCount;i++) weeks.push(clone(FOUNDATION_VARIANTS[i % FOUNDATION_VARIANTS.length]));
+  for(let i=0;i<buildCount;i++) weeks.push(clone(BUILD_VARIANTS[i % BUILD_VARIANTS.length]));
+  for(let i=0;i<peakCount;i++) weeks.push(clone(PEAK_VARIANTS[i % PEAK_VARIANTS.length]));
+  if(taperWeeks === 2) weeks.push(clone(TAPER_DELOAD));
+  weeks.push(clone(TAPER_RACE));
+  return weeks;
+}
+
+// Whole weeks between today and the race date (inclusive of race week), minimum 1.
+function weeksUntilRace(raceDateStr){
+  if(!raceDateStr) return 8;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const race = new Date(raceDateStr + "T00:00:00");
+  const days = Math.round((race - today) / 86400000);
+  if(days <= 0) return 1;
+  return Math.max(1, Math.ceil(days / 7));
+}
+
+// ---------------------------------------------------------------
+// STATE + STORAGE
+// ---------------------------------------------------------------
+const STORAGE_KEY = "hyrox-state";
+let state = {
+  raceDate: null,
+  raceLocation: null,
+  planCompletion: {},
+  logs: [],
+  calendar: {},
+};
+let uiWeek = 1;
+let saveTimer = null;
+
+async function loadState(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    if(res && res.value){
+      const parsed = JSON.parse(res.value);
+      state = Object.assign(state, parsed);
+    }
+  }catch(e){
+    console.log("No saved state yet, starting fresh.");
+  }
+}
+
+function saveState(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    try{
+      await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+    }catch(e){
+      console.error("Save failed", e);
+    }
+  }, 350);
+}
+
+// ---------------------------------------------------------------
+// TIME HELPERS
+// ---------------------------------------------------------------
+function secToClock(sec){
+  sec = Math.round(sec);
+  const h = Math.floor(sec/3600);
+  const m = Math.floor((sec%3600)/60);
+  const s = sec%60;
+  if(h>0) return `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function clockToSec(str){
+  if(!str) return null;
+  const parts = str.trim().split(":").map(p=>p.trim());
+  if(parts.length < 2 || parts.length > 3) return null;
+  const nums = parts.map(p=>parseFloat(p));
+  if(nums.some(n=>isNaN(n))) return null;
+  let sec;
+  if(nums.length === 3) sec = nums[0]*3600 + nums[1]*60 + nums[2];
+  else sec = nums[0]*60 + nums[1];
+  return Math.round(sec);
+}
+function msToClock(ms){
+  const totalSec = ms/1000;
+  const m = Math.floor(totalSec/60);
+  const s = Math.floor(totalSec%60);
+  const t = Math.floor((totalSec*10)%10);
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${t}`;
+}
+function exerciseName(key){
+  const found = ALL_EXERCISES.find(e=>e.key===key);
+  return found ? found.name : key;
+}
+
+// ---------------------------------------------------------------
+// TABS
+// ---------------------------------------------------------------
+document.querySelectorAll(".tab-btn").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("panel-"+btn.dataset.tab).classList.add("active");
+    if(btn.dataset.tab === "progress") renderProgress();
+    if(btn.dataset.tab === "calendar") renderCalendar();
+  });
+});
+
+// ---------------------------------------------------------------
+// RACE DATE / COUNTDOWN
+// ---------------------------------------------------------------
+const raceDateInput = document.getElementById("raceDateInput");
+const raceLocationInput = document.getElementById("raceLocationInput");
+raceDateInput.addEventListener("change", ()=>{
+  state.raceDate = raceDateInput.value || null;
+  saveState();
+  renderCountdown();
+});
+raceLocationInput.addEventListener("change", ()=>{
+  state.raceLocation = raceLocationInput.value.trim() || null;
+  saveState();
+  renderCountdown();
+});
+function renderCountdown(){
+  const el = document.getElementById("countdownDisplay");
+  const loc = state.raceLocation ? ` <small>${state.raceLocation}</small>` : "";
+  if(!state.raceDate){ el.innerHTML = "— <small>set a date</small>"; return; }
+  const today = new Date(); today.setHours(0,0,0,0);
+  const race = new Date(state.raceDate + "T00:00:00");
+  const days = Math.round((race - today) / 86400000);
+  if(days > 0) el.innerHTML = `${days} <small>days to race${loc}</small>`;
+  else if(days === 0) el.innerHTML = `Today <small>race day${loc}</small>`;
+  else el.innerHTML = `+${Math.abs(days)} <small>days since race${loc}</small>`;
+}
+
+// ---------------------------------------------------------------
+// PLAN TAB (editable)
+// ---------------------------------------------------------------
+let editingSessionKey = null; // `${weekIdx}-${sessionIdx}` or `${weekIdx}-new`
+let editingFocus = false;
+
+function weekCompletionCount(weekIdx){
+  const sessions = state.plan[weekIdx-1].sessions;
+  let done = 0;
+  sessions.forEach((_, i)=>{ if(state.planCompletion[`w${weekIdx}-s${i}`]) done++; });
+  return done;
+}
+function renderWeekStrip(){
+  const strip = document.getElementById("weekStrip");
+  strip.innerHTML = "";
+  state.plan.forEach((w, idx)=>{
+    const weekNum = idx+1;
+    const chip = document.createElement("button");
+    chip.className = "week-chip" + (weekNum===uiWeek?" active":"") + (w.sessions.length>0 && weekCompletionCount(weekNum)===w.sessions.length?" done":"");
+    chip.textContent = weekNum;
+    chip.addEventListener("click", ()=>{ uiWeek = weekNum; editingSessionKey = null; editingFocus = false; renderPlan(); });
+    strip.appendChild(chip);
+  });
+}
+
+function sessionEditFormHTML(s, saveLabel){
+  return `
+    <div class="session-edit-form">
+      <div class="row2">
+        <div style="flex:1;">
+          <label>Tag</label>
+          <input type="text" class="edit-tag" value="${escapeAttr(s.tag)}" placeholder="e.g. Run, Station, Strength">
+        </div>
+        <div style="flex:2;">
+          <label>Title</label>
+          <input type="text" class="edit-title" value="${escapeAttr(s.title)}" placeholder="Session title">
+        </div>
+      </div>
+      <div>
+        <label>Exercises (one per line)</label>
+        <textarea class="edit-ex">${s.ex.join("\n")}</textarea>
+      </div>
+      <div class="session-edit-actions">
+        <button class="btn small save-session-btn">${saveLabel}</button>
+        <button class="btn ghost small cancel-session-btn">Cancel</button>
+      </div>
+    </div>
+  `;
+}
+function escapeAttr(str){
+  return String(str||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;");
+}
+
+function renderPlan(){
+  renderWeekStrip();
+  const week = state.plan[uiWeek-1];
+
+  const note = document.getElementById("planSpanNote");
+  if(note) note.textContent = `${state.plan.length} week${state.plan.length===1?'':'s'} through race day`;
+
+  const focusRow = document.querySelector(".week-focus-row");
+  if(editingFocus){
+    focusRow.innerHTML = `
+      <div class="focus-edit-row" style="flex:1 1 100%;">
+        <input type="text" id="focusEditInput" value="${escapeAttr(week.focus)}" placeholder="Week focus">
+        <button class="btn small" id="saveFocusBtn">Save</button>
+        <button class="btn ghost small" id="cancelFocusBtn">Cancel</button>
+      </div>
+    `;
+    document.getElementById("saveFocusBtn").addEventListener("click", ()=>{
+      week.focus = document.getElementById("focusEditInput").value.trim() || week.focus;
+      editingFocus = false;
+      saveState();
+      renderPlan();
+    });
+    document.getElementById("cancelFocusBtn").addEventListener("click", ()=>{
+      editingFocus = false;
+      renderPlan();
+    });
+  } else {
+    focusRow.innerHTML = `
+      <div class="week-focus" id="weekFocus">Week ${uiWeek} of ${state.plan.length} — <b>${week.focus}</b></div>
+      <button class="btn ghost small" id="editFocusBtn">Edit focus</button>
+    `;
+    document.getElementById("editFocusBtn").addEventListener("click", ()=>{
+      editingFocus = true;
+      renderPlan();
+    });
+  }
+
+  const list = document.getElementById("sessionList");
+  list.innerHTML = "";
+  week.sessions.forEach((s, i)=>{
+    const ckey = `w${uiWeek}-s${i}`;
+    const done = !!state.planCompletion[ckey];
+    const editKey = `${uiWeek}-${i}`;
+    const card = document.createElement("div");
+    card.className = "session-card" + (done ? " complete" : "");
+
+    if(editingSessionKey === editKey){
+      card.innerHTML = sessionEditFormHTML(s, "Save");
+      card.querySelector(".save-session-btn").addEventListener("click", ()=>{
+        const tag = card.querySelector(".edit-tag").value.trim() || "Session";
+        const title = card.querySelector(".edit-title").value.trim() || "Untitled session";
+        const ex = card.querySelector(".edit-ex").value.split("\n").map(l=>l.trim()).filter(Boolean);
+        s.tag = tag; s.title = title; s.ex = ex.length ? ex : ["No exercises listed"];
+        editingSessionKey = null;
+        saveState();
+        renderPlan();
+      });
+      card.querySelector(".cancel-session-btn").addEventListener("click", ()=>{
+        editingSessionKey = null;
+        renderPlan();
+      });
+    } else {
+      card.innerHTML = `
+        <div class="session-head">
+          <div>
+            <div class="session-tag">${s.tag}</div>
+            <h3>${s.title}</h3>
+          </div>
+          <div class="session-actions">
+            <button class="icon-btn edit-session-btn" aria-label="Edit session"><i class="ti ti-edit"></i></button>
+            <button class="icon-btn delete-session-btn" aria-label="Delete session"><i class="ti ti-trash"></i></button>
+            <button class="complete-check${done?' on':''}" data-key="${ckey}">✓</button>
+          </div>
+        </div>
+        <ul>${s.ex.map(x=>`<li>${x}</li>`).join("")}</ul>
+      `;
+      card.querySelector(".complete-check").addEventListener("click", ()=>{
+        state.planCompletion[ckey] = !state.planCompletion[ckey];
+        saveState();
+        renderPlan();
+      });
+      card.querySelector(".edit-session-btn").addEventListener("click", ()=>{
+        editingSessionKey = editKey;
+        renderPlan();
+      });
+      card.querySelector(".delete-session-btn").addEventListener("click", ()=>{
+        if(!confirm(`Delete "${s.title}"?`)) return;
+        week.sessions.splice(i,1);
+        saveState();
+        renderPlan();
+      });
+    }
+    list.appendChild(card);
+  });
+
+  document.getElementById("addSessionBtn").onclick = ()=>{
+    const blank = {tag:"Session", title:"New session", ex:[""]};
+    week.sessions.push(blank);
+    editingSessionKey = `${uiWeek}-${week.sessions.length-1}`;
+    renderPlan();
+  };
+}
+
+// ---------------------------------------------------------------
+// CALENDAR TAB
+// ---------------------------------------------------------------
+let uiCalWeek = 1;
+
+function pad2(n){ return String(n).padStart(2,'0'); }
+function toISODate(d){ return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; }
+function addDays(d, n){ const c = new Date(d); c.setDate(c.getDate()+n); return c; }
+function todayISO(){ const t = new Date(); t.setHours(0,0,0,0); return toISODate(t); }
+
+// Returns {start, end} Date objects for a given plan week, counting backward from race day
+// so the final plan week always ends on race day.
+function calWeekRange(weekIdx){
+  const total = state.plan.length;
+  const race = new Date(state.raceDate + "T00:00:00");
+  const weeksFromEnd = total - weekIdx;
+  const end = addDays(race, -7*weeksFromEnd);
+  const start = addDays(end, -6);
+  return {start, end};
+}
+
+function calWeekIndexForToday(){
+  const total = state.plan.length;
+  const today = new Date(); today.setHours(0,0,0,0);
+  for(let w=1; w<=total; w++){
+    const {start, end} = calWeekRange(w);
+    if(today >= start && today <= end) return w;
+  }
+  const today2 = new Date(); today2.setHours(0,0,0,0);
+  const race = new Date(state.raceDate + "T00:00:00");
+  return today2 <= race ? 1 : total;
+}
+
+function blankDayEntry(){
+  return {id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), done:false, activity:"", duration:"", weight:"", reps:"", feeling:"", notes:""};
+}
+function getDayEntries(key){
+  const v = state.calendar[key];
+  if(Array.isArray(v)) return v;
+  if(v && typeof v === "object") return [Object.assign(blankDayEntry(), v)]; // migrate old single-entry format
+  return [];
+}
+function addDayEntry(key){
+  const entries = getDayEntries(key);
+  entries.push(blankDayEntry());
+  state.calendar[key] = entries;
+  saveState();
+}
+function updateDayEntry(key, id, field, value){
+  const entries = getDayEntries(key);
+  const entry = entries.find(e=>e.id===id);
+  if(!entry) return;
+  entry[field] = value;
+  state.calendar[key] = entries;
+  saveState();
+}
+function deleteDayEntry(key, id){
+  const entries = getDayEntries(key).filter(e=>e.id!==id);
+  state.calendar[key] = entries;
+  saveState();
+}
+
+function renderCalWeekStrip(){
+  const strip = document.getElementById("calWeekStrip");
+  strip.innerHTML = "";
+  const total = state.plan.length;
+  for(let w=1; w<=total; w++){
+    const {start, end} = calWeekRange(w);
+    let loggedCount = 0;
+    for(let i=0;i<7;i++){ if(getDayEntries(toISODate(addDays(start,i))).length>0) loggedCount++; }
+    const chip = document.createElement("button");
+    chip.className = "week-chip" + (w===uiCalWeek?" active":"") + (loggedCount===7?" done":"");
+    chip.textContent = w;
+    chip.title = `${start.toLocaleDateString('en-US',{month:'short',day:'numeric'})} – ${end.toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
+    chip.addEventListener("click", ()=>{ uiCalWeek = w; renderCalendar(); });
+    strip.appendChild(chip);
+  }
+}
+
+function entryFieldsHTML(key, entry){
+  return `
+    <div class="entry-head">
+      <button class="complete-check${entry.done?' on':''}" data-action="toggle">✓</button>
+      <span class="entry-label">${entry.activity ? escapeAttr(entry.activity) : 'New entry'}</span>
+      <button class="icon-btn entry-delete" data-action="delete" aria-label="Delete entry">✕</button>
+    </div>
+    <div class="day-fields">
+      <div class="full">
+        <label>What did you do</label>
+        <input type="text" class="day-activity" placeholder="e.g. 5x400m intervals + wall balls" value="${escapeAttr(entry.activity)}">
+      </div>
+      <div>
+        <label>Duration (min)</label>
+        <input type="number" min="0" class="day-duration" placeholder="45" value="${escapeAttr(entry.duration)}">
+      </div>
+      <div>
+        <label>Weight (kg/lb)</label>
+        <input type="text" class="day-weight" placeholder="e.g. 20kg" value="${escapeAttr(entry.weight)}">
+      </div>
+      <div>
+        <label>Reps / sets</label>
+        <input type="text" class="day-reps" placeholder="e.g. 4x12" value="${escapeAttr(entry.reps)}">
+      </div>
+      <div>
+        <label>Effort</label>
+        <select class="day-feeling">
+          <option value="">—</option>
+          <option value="Easy" ${entry.feeling==="Easy"?"selected":""}>Easy</option>
+          <option value="Moderate" ${entry.feeling==="Moderate"?"selected":""}>Moderate</option>
+          <option value="Hard" ${entry.feeling==="Hard"?"selected":""}>Hard</option>
+          <option value="Max effort" ${entry.feeling==="Max effort"?"selected":""}>Max effort</option>
+          <option value="Rest day" ${entry.feeling==="Rest day"?"selected":""}>Rest day</option>
+        </select>
+      </div>
+      <div class="full">
+        <label>Notes</label>
+        <textarea class="day-notes" placeholder="How it felt, anything to remember">${entry.notes}</textarea>
+      </div>
+    </div>
+  `;
+}
+
+function wireEntryBlock(block, key, entry){
+  block.querySelector('[data-action="toggle"]').addEventListener("click", ()=>{
+    updateDayEntry(key, entry.id, "done", !entry.done);
+    renderCalendar();
+  });
+  block.querySelector('[data-action="delete"]').addEventListener("click", ()=>{
+    if(getDayEntries(key).length > 1 && !confirm("Delete this entry?")) return;
+    deleteDayEntry(key, entry.id);
+    renderCalendar();
+  });
+  block.querySelector(".day-activity").addEventListener("change", (e)=>{ updateDayEntry(key, entry.id, "activity", e.target.value.trim()); renderCalendar(); });
+  block.querySelector(".day-duration").addEventListener("change", (e)=> updateDayEntry(key, entry.id, "duration", e.target.value));
+  block.querySelector(".day-weight").addEventListener("change", (e)=> updateDayEntry(key, entry.id, "weight", e.target.value.trim()));
+  block.querySelector(".day-reps").addEventListener("change", (e)=> updateDayEntry(key, entry.id, "reps", e.target.value.trim()));
+  block.querySelector(".day-feeling").addEventListener("change", (e)=> updateDayEntry(key, entry.id, "feeling", e.target.value));
+  block.querySelector(".day-notes").addEventListener("change", (e)=> updateDayEntry(key, entry.id, "notes", e.target.value));
+}
+
+function renderCalendar(){
+  if(!state.plan || state.plan.length===0) return;
+  uiCalWeek = Math.min(Math.max(1, uiCalWeek), state.plan.length);
+  renderCalWeekStrip();
+
+  const note = document.getElementById("calSpanNote");
+  if(note) note.textContent = `${state.plan.length} week${state.plan.length===1?'':'s'} through race day`;
+
+  const {start, end} = calWeekRange(uiCalWeek);
+  document.getElementById("calWeekRange").innerHTML =
+    `Week ${uiCalWeek} of ${state.plan.length} — <b>${start.toLocaleDateString('en-US',{month:'short',day:'numeric'})} – ${end.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</b>`;
+
+  const today = todayISO();
+  const list = document.getElementById("dayList");
+  list.innerHTML = "";
+  let loggedDayCount = 0;
+
+  for(let i=0;i<7;i++){
+    const date = addDays(start, i);
+    const key = toISODate(date);
+    const entries = getDayEntries(key);
+    if(entries.length>0) loggedDayCount++;
+    const allDone = entries.length>0 && entries.every(e=>e.done);
+    const isToday = key === today;
+    const isRace = key === state.raceDate;
+
+    const card = document.createElement("div");
+    card.className = "day-card" + (isToday?" is-today":"") + (isRace?" is-race":"") + (allDone?" is-done":"");
+    card.innerHTML = `
+      <div class="day-head">
+        <div class="day-head-left">
+          <div class="day-date"><span class="dow">${date.toLocaleDateString('en-US',{weekday:'short'})}</span>${date.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>
+          <span class="entry-count">${entries.length} ${entries.length===1?'entry':'entries'}</span>
+        </div>
+        ${isRace ? '<span class="day-badge race">Race day</span>' : (isToday ? '<span class="day-badge today">Today</span>' : '')}
+      </div>
+      <div class="entry-list"></div>
+      <button class="btn ghost small add-entry-btn">+ Add entry</button>
+    `;
+
+    const entryList = card.querySelector(".entry-list");
+    if(entries.length === 0){
+      entryList.innerHTML = `<div class="empty-state">No entries yet for this day.</div>`;
+    } else {
+      entries.forEach(entry=>{
+        const block = document.createElement("div");
+        block.className = "entry-card";
+        block.innerHTML = entryFieldsHTML(key, entry);
+        wireEntryBlock(block, key, entry);
+        entryList.appendChild(block);
+      });
+    }
+
+    card.querySelector(".add-entry-btn").addEventListener("click", ()=>{
+      addDayEntry(key);
+      renderCalendar();
+    });
+
+    list.appendChild(card);
+  }
+
+  document.getElementById("calWeekStat").innerHTML = `<b>${loggedDayCount}</b>/7 days logged`;
+}
+
+document.getElementById("jumpTodayBtn").addEventListener("click", ()=>{
+  uiCalWeek = calWeekIndexForToday();
+  renderCalendar();
+});
+
+// ---------------------------------------------------------------
+// LOG TAB
+// ---------------------------------------------------------------
+function populateExerciseSelect(sel){
+  sel.innerHTML = "";
+  ALL_EXERCISES.forEach(e=>{
+    const opt = document.createElement("option");
+    opt.value = e.key;
+    opt.textContent = e.dist ? `${e.name} (${e.dist})` : e.name;
+    sel.appendChild(opt);
+  });
+}
+populateExerciseSelect(document.getElementById("logExercise"));
+document.getElementById("logDate").value = new Date().toISOString().slice(0,10);
+
+document.getElementById("logForm").addEventListener("submit", (e)=>{
+  e.preventDefault();
+  const exercise = document.getElementById("logExercise").value;
+  const date = document.getElementById("logDate").value;
+  const timeStr = document.getElementById("logTime").value.trim();
+  const reps = document.getElementById("logReps").value.trim();
+  const notes = document.getElementById("logNotes").value.trim();
+  const seconds = clockToSec(timeStr);
+  if(seconds === null){ alert("Enter time as mm:ss, e.g. 04:35"); return; }
+  state.logs.push({
+    id: Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    exercise, date, seconds, reps, notes
+  });
+  saveState();
+  document.getElementById("logForm").reset();
+  document.getElementById("logDate").value = new Date().toISOString().slice(0,10);
+  renderLog();
+});
+
+// ---------------------------------------------------------------
+// GARMIN CSV IMPORT
+// ---------------------------------------------------------------
+document.getElementById("importToggle").addEventListener("click", ()=>{
+  document.getElementById("importHelp").classList.toggle("open");
+});
+
+function parseCSV(text){
+  const rows = [];
+  const lines = text.split(/\r\n|\n/).filter(l=>l.trim().length>0);
+  for(const line of lines){
+    const cells = [];
+    let cur = "", inQuotes = false;
+    for(let i=0;i<line.length;i++){
+      const c = line[i];
+      if(c === '"'){
+        if(inQuotes && line[i+1] === '"'){ cur += '"'; i++; }
+        else inQuotes = !inQuotes;
+      } else if(c === ',' && !inQuotes){
+        cells.push(cur); cur = "";
+      } else cur += c;
+    }
+    cells.push(cur);
+    rows.push(cells.map(c=>c.trim()));
+  }
+  return rows;
+}
+
+function looksLikeDuration(str){
+  return /^\d{1,2}:\d{2}(:\d{2})?(\.\d+)?$/.test((str||"").trim());
+}
+
+let importRows = [];
+
+document.getElementById("garminFile").addEventListener("change", (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev)=>{
+    const rows = parseCSV(ev.target.result);
+    if(rows.length < 2){
+      document.getElementById("importPreviewWrap").innerHTML = `<div class="empty-state">Couldn't find any data rows in that file.</div>`;
+      return;
+    }
+    const header = rows[0];
+    const dataRows = rows.slice(1);
+    // guess which column holds a duration by checking which column looks like mm:ss most often
+    let timeColIdx = -1, bestScore = 0;
+    for(let c=0;c<header.length;c++){
+      let score = 0;
+      dataRows.forEach(r=>{ if(looksLikeDuration(r[c])) score++; });
+      if(score > bestScore){ bestScore = score; timeColIdx = c; }
+    }
+    importRows = dataRows.map((r, i)=>({
+      raw: r,
+      label: r[0] || `Row ${i+1}`,
+      timeStr: timeColIdx >= 0 ? r[timeColIdx] : "",
+    }));
+    renderImportPreview(header, timeColIdx);
+  };
+  reader.readAsText(file);
+});
+
+function renderImportPreview(header, guessedTimeColIdx){
+  const wrap = document.getElementById("importPreviewWrap");
+  const raceLen = RACE_SEQUENCE.length;
+  const rowCountMatches = importRows.length === raceLen;
+
+  let colPicker = `<div class="import-actions">
+    <label for="importTimeCol">Time column</label>
+    <select id="importTimeCol">${header.map((h,i)=>`<option value="${i}" ${i===guessedTimeColIdx?'selected':''}>${h||('Column '+(i+1))}</option>`).join("")}</select>
+    <label for="importDate">Date</label>
+    <input type="date" id="importDate" value="${new Date().toISOString().slice(0,10)}">
+  </div>`;
+
+  let tableRows = importRows.map((row, i)=>{
+    const guessExercise = rowCountMatches ? RACE_SEQUENCE[i].key : STATIONS[i % STATIONS.length].key;
+    const opts = ALL_EXERCISES.map(ex=>`<option value="${ex.key}" ${ex.key===guessExercise?'selected':''}>${ex.name}</option>`).join("");
+    return `<tr data-idx="${i}">
+      <td><input type="checkbox" class="import-include" checked></td>
+      <td>${row.label}</td>
+      <td><span class="import-time-preview">${row.timeStr || '—'}</span></td>
+      <td><select class="import-exercise">${opts}</select></td>
+    </tr>`;
+  }).join("");
+
+  wrap.innerHTML = `
+    ${colPicker}
+    <table class="import-table">
+      <thead><tr><th></th><th>Lap / row</th><th>Time</th><th>Assign to</th></tr></thead>
+      <tbody>${tableRows}</tbody>
+    </table>
+    <div class="import-actions">
+      <button class="btn" id="importCommitBtn">Import checked rows</button>
+      <span style="color:var(--steel);font-size:12px;">${rowCountMatches ? 'Row count matches a full race — exercises pre-assigned in order.' : 'Check the exercise assigned to each row before importing.'}</span>
+    </div>
+  `;
+
+  document.getElementById("importTimeCol").addEventListener("change", (e)=>{
+    const colIdx = parseInt(e.target.value, 10);
+    document.querySelectorAll("#importPreviewWrap tbody tr").forEach(tr=>{
+      const idx = parseInt(tr.dataset.idx, 10);
+      const val = importRows[idx].raw[colIdx] || "—";
+      importRows[idx].timeStr = importRows[idx].raw[colIdx] || "";
+      tr.querySelector(".import-time-preview").textContent = val;
+    });
+  });
+
+  document.getElementById("importCommitBtn").addEventListener("click", ()=>{
+    const date = document.getElementById("importDate").value || new Date().toISOString().slice(0,10);
+    let added = 0, skipped = 0;
+    document.querySelectorAll("#importPreviewWrap tbody tr").forEach(tr=>{
+      const idx = parseInt(tr.dataset.idx, 10);
+      const include = tr.querySelector(".import-include").checked;
+      if(!include) return;
+      const exercise = tr.querySelector(".import-exercise").value;
+      const seconds = clockToSec(importRows[idx].timeStr);
+      if(seconds === null){ skipped++; return; }
+      state.logs.push({
+        id: Date.now().toString(36)+Math.random().toString(36).slice(2,6)+idx,
+        exercise, date, seconds, reps:"", notes:"Imported from Garmin"
+      });
+      added++;
+    });
+    saveState();
+    renderLog();
+    document.getElementById("garminFile").value = "";
+    document.getElementById("importPreviewWrap").innerHTML = `<div class="empty-state">Imported ${added} entr${added===1?'y':'ies'}${skipped?`, skipped ${skipped} row(s) with an unreadable time`:''}.</div>`;
+  });
+}
+
+
+function bestTimeFor(exerciseKey){
+  const entries = state.logs.filter(l=>l.exercise===exerciseKey);
+  if(entries.length===0) return null;
+  return entries.reduce((min,l)=> l.seconds < min ? l.seconds : min, Infinity);
+}
+
+function renderPrStrip(){
+  const strip = document.getElementById("prStrip");
+  strip.innerHTML = "";
+  ALL_EXERCISES.forEach(e=>{
+    const best = bestTimeFor(e.key);
+    const card = document.createElement("div");
+    card.className = "pr-card";
+    card.innerHTML = `<div class="pname">${e.name}</div><div class="ptime${best===null?' empty':''}">${best===null?'—':secToClock(best)}</div>`;
+    strip.appendChild(card);
+  });
+}
+
+function renderLogTable(){
+  const wrap = document.getElementById("logTableWrap");
+  if(state.logs.length === 0){
+    wrap.innerHTML = `<div class="empty-state">No workouts logged yet. Add your first time above.</div>`;
+    return;
+  }
+  const sorted = [...state.logs].sort((a,b)=> b.date.localeCompare(a.date));
+  const bests = {};
+  ALL_EXERCISES.forEach(e=>{ bests[e.key] = bestTimeFor(e.key); });
+  let rows = sorted.map(l=>{
+    const isPR = l.seconds === bests[l.exercise];
+    return `<tr class="${isPR?'is-pr':''}">
+      <td>${l.date}</td>
+      <td>${exerciseName(l.exercise)}</td>
+      <td class="time">${secToClock(l.seconds)}${isPR?' · PR':''}</td>
+      <td>${l.reps||''}</td>
+      <td>${l.notes||''}</td>
+      <td><button class="btn ghost small" data-id="${l.id}">Delete</button></td>
+    </tr>`;
+  }).join("");
+  wrap.innerHTML = `<table class="log-table">
+    <thead><tr><th>Date</th><th>Exercise</th><th>Time</th><th>Reps/load</th><th>Notes</th><th></th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+  wrap.querySelectorAll("button[data-id]").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      state.logs = state.logs.filter(l=>l.id !== b.dataset.id);
+      saveState();
+      renderLog();
+    });
+  });
+}
+
+function renderLog(){
+  renderPrStrip();
+  renderLogTable();
+}
+
+// ---------------------------------------------------------------
+// SIMULATOR
+// ---------------------------------------------------------------
+let sim = {
+  running:false,
+  segmentIndex:0,
+  segStartMs:0,
+  totalStartMs:0,
+  pausedTotalMs:0,
+  pausedSegMs:0,
+  splits:[],
+  interval:null,
+};
+
+function renderCourseMap(){
+  const map = document.getElementById("courseMap");
+  map.innerHTML = "";
+  RACE_SEQUENCE.forEach((seg, i)=>{
+    const cp = document.createElement("div");
+    cp.className = "cp " + seg.type + (i===sim.segmentIndex && sim.running ? " active" : "") + (i<sim.segmentIndex ? " done":"");
+    cp.innerHTML = `<div class="line"></div><div class="dot"></div><div class="cplabel">${seg.type==='run'?'R'+seg.label.slice(-1):seg.label}</div>`;
+    map.appendChild(cp);
+  });
+}
+
+function updateSimDisplay(){
+  const seg = RACE_SEQUENCE[sim.segmentIndex];
+  document.getElementById("simCurrent").textContent = `${seg.label}${seg.dist ? ' · '+seg.dist : ''}`;
+  document.getElementById("simTag").textContent = sim.running ? "IN PROGRESS" : (sim.segmentIndex===0 && sim.splits.length===0 ? "READY" : "PAUSED");
+}
+
+function tick(){
+  const now = Date.now();
+  const segMs = sim.pausedSegMs + (now - sim.segStartMs);
+  const totalMs = sim.pausedTotalMs + (now - sim.totalStartMs);
+  document.getElementById("simTimer").textContent = msToClock(segMs);
+  document.getElementById("simTotal").textContent = "Total " + msToClock(totalMs);
+}
+
+document.getElementById("simStartBtn").addEventListener("click", ()=>{
+  const now = Date.now();
+  if(!sim.running){
+    sim.running = true;
+    sim.segStartMs = now;
+    if(sim.splits.length===0 && sim.segmentIndex===0) sim.totalStartMs = now;
+    else sim.totalStartMs = now - sim.pausedTotalMs, sim.pausedTotalMs = 0;
+    sim.interval = setInterval(tick, 100);
+    document.getElementById("simStartBtn").textContent = "Pause";
+    document.getElementById("simNextBtn").disabled = false;
+  }else{
+    sim.running = false;
+    clearInterval(sim.interval);
+    const now2 = Date.now();
+    sim.pausedSegMs += now2 - sim.segStartMs;
+    sim.pausedTotalMs += now2 - sim.totalStartMs;
+    document.getElementById("simStartBtn").textContent = "Resume";
+  }
+  renderCourseMap();
+  updateSimDisplay();
+});
+
+document.getElementById("simNextBtn").addEventListener("click", ()=>{
+  if(!sim.running) return;
+  const now = Date.now();
+  const segMs = sim.pausedSegMs + (now - sim.segStartMs);
+  const seg = RACE_SEQUENCE[sim.segmentIndex];
+  sim.splits.push({label: seg.label, ms: segMs});
+  renderSplits();
+
+  if(sim.segmentIndex === RACE_SEQUENCE.length - 1){
+    // finished
+    sim.running = false;
+    clearInterval(sim.interval);
+    const totalMs = sim.pausedTotalMs + (now - sim.totalStartMs);
+    document.getElementById("simTag").textContent = "FINISHED";
+    document.getElementById("simStartBtn").textContent = "Start";
+    document.getElementById("simNextBtn").disabled = true;
+    if(confirm(`Race finished! Total time ${msToClock(totalMs)}. Save this as a log entry?`)){
+      state.logs.push({
+        id: Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+        exercise:"fullrace", date:new Date().toISOString().slice(0,10),
+        seconds: Math.round(totalMs/1000), reps:"", notes:"Full race simulation"
+      });
+      saveState();
+    }
+    return;
+  }
+  sim.segmentIndex++;
+  sim.pausedSegMs = 0;
+  sim.segStartMs = now;
+  renderCourseMap();
+  updateSimDisplay();
+});
+
+document.getElementById("simResetBtn").addEventListener("click", ()=>{
+  sim.running = false;
+  clearInterval(sim.interval);
+  sim = {running:false, segmentIndex:0, segStartMs:0, totalStartMs:0, pausedTotalMs:0, pausedSegMs:0, splits:[], interval:null};
+  document.getElementById("simTimer").textContent = "00:00.0";
+  document.getElementById("simTotal").textContent = "Total 00:00.0";
+  document.getElementById("simStartBtn").textContent = "Start";
+  document.getElementById("simNextBtn").disabled = true;
+  renderCourseMap();
+  updateSimDisplay();
+  renderSplits();
+});
+
+function renderSplits(){
+  const box = document.getElementById("splitsBox");
+  if(sim.splits.length===0){ box.innerHTML = `<div class="empty-state">Splits will appear here as you move through the course.</div>`; return; }
+  box.innerHTML = sim.splits.map(s=>`<div class="split-row"><span class="sname">${s.label}</span><span class="stime">${msToClock(s.ms)}</span></div>`).join("");
+}
+
+// ---------------------------------------------------------------
+// PROGRESS TAB
+// ---------------------------------------------------------------
+let chartInstance = null;
+function populateChartSelect(){
+  const sel = document.getElementById("chartExercise");
+  sel.innerHTML = "";
+  const keysWithLogs = ALL_EXERCISES.filter(e=> state.logs.some(l=>l.exercise===e.key));
+  const options = keysWithLogs.length ? keysWithLogs : ALL_EXERCISES;
+  options.forEach(e=>{
+    const opt = document.createElement("option");
+    opt.value = e.key; opt.textContent = e.name;
+    sel.appendChild(opt);
+  });
+}
+document.getElementById("chartExercise").addEventListener("change", renderChart);
+
+function renderChart(){
+  const key = document.getElementById("chartExercise").value;
+  const entries = state.logs.filter(l=>l.exercise===key).sort((a,b)=>a.date.localeCompare(b.date));
+  const ctx = document.getElementById("progressChart");
+  if(chartInstance) chartInstance.destroy();
+  if(entries.length===0){
+    ctx.getContext("2d").clearRect(0,0,ctx.width,ctx.height);
+    return;
+  }
+  chartInstance = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: entries.map(e=>e.date),
+      datasets: [{
+        label: exerciseName(key),
+        data: entries.map(e=>e.seconds),
+        borderColor: "#ff5a1f",
+        backgroundColor: "rgba(255,90,31,0.15)",
+        tension: 0.25,
+        pointRadius: 4,
+        pointBackgroundColor: "#ff5a1f",
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {display:false},
+        tooltip: { callbacks: { label: (ctx)=> secToClock(ctx.parsed.y) } }
+      },
+      scales: {
+        x: { ticks:{color:"#9b988c"}, grid:{color:"#3a372e"} },
+        y: { ticks:{color:"#9b988c", callback:(v)=>secToClock(v)}, grid:{color:"#3a372e"} }
+      }
+    }
+  });
+}
+
+function renderProgress(){
+  const totalSessions = state.plan.reduce((sum,w)=>sum+w.sessions.length,0);
+  const doneSessions = Object.values(state.planCompletion).filter(Boolean).length;
+  const statRow = document.getElementById("statRow");
+  statRow.innerHTML = `
+    <div class="stat-box"><div class="n">${doneSessions}/${totalSessions}</div><div class="l">sessions completed</div></div>
+    <div class="stat-box"><div class="n">${state.logs.length}</div><div class="l">workouts logged</div></div>
+    <div class="stat-box"><div class="n">${state.raceDate ? state.raceDate : '—'}</div><div class="l">race date</div></div>
+  `;
+  populateChartSelect();
+  renderChart();
+  const grid = document.getElementById("prGrid");
+  grid.innerHTML = "";
+  ALL_EXERCISES.forEach(e=>{
+    const best = bestTimeFor(e.key);
+    const card = document.createElement("div");
+    card.className = "pr-card";
+    card.innerHTML = `<div class="pname">${e.name}</div><div class="ptime${best===null?' empty':''}">${best===null?'—':secToClock(best)}</div>`;
+    grid.appendChild(card);
+  });
+}
+
+document.getElementById("regenPlanBtn").addEventListener("click", ()=>{
+  const numWeeks = weeksUntilRace(state.raceDate);
+  if(!confirm(`Rebuild the plan as ${numWeeks} week${numWeeks===1?'':'s'} to match your race date? This replaces all session edits and completion checks.`)) return;
+  state.plan = generatePlan(numWeeks);
+  state.planCompletion = {};
+  editingSessionKey = null;
+  editingFocus = false;
+  uiWeek = 1;
+  saveState();
+  renderPlan();
+  renderProgress();
+});
+
+// ---------------------------------------------------------------
+// RESET ALL
+// ---------------------------------------------------------------
+document.getElementById("resetAllBtn").addEventListener("click", async ()=>{
+  if(!confirm("This will erase your plan edits and progress, logs, calendar entries, and race date. Continue?")) return;
+  const defaultRaceDate = "2026-11-14";
+  state = {raceDate:defaultRaceDate, raceLocation:"Denver, CO", planCompletion:{}, logs:[], calendar:{}, plan: generatePlan(weeksUntilRace(defaultRaceDate))};
+  await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+  raceDateInput.value = state.raceDate;
+  raceLocationInput.value = state.raceLocation;
+  editingSessionKey = null;
+  editingFocus = false;
+  uiWeek = 1;
+  uiCalWeek = calWeekIndexForToday();
+  renderCountdown();
+  renderPlan();
+  renderLog();
+  renderProgress();
+});
+
+// ---------------------------------------------------------------
+// INIT
+// ---------------------------------------------------------------
+(async function init(){
+  await loadState();
+  if(!state.raceDate){
+    state.raceDate = "2026-11-14";
+    state.raceLocation = state.raceLocation || "Denver, CO";
+  }
+  if(!state.calendar){
+    state.calendar = {};
+  }
+  if(!state.plan){
+    state.plan = generatePlan(weeksUntilRace(state.raceDate));
+    saveState();
+  }
+  raceDateInput.value = state.raceDate || "";
+  raceLocationInput.value = state.raceLocation || "";
+  uiCalWeek = calWeekIndexForToday();
+  renderCountdown();
+  renderPlan();
+  renderLog();
+  renderCourseMap();
+  updateSimDisplay();
+  renderSplits();
+})();
+</script>
+</body>
+</html>

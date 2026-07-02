@@ -37,6 +37,28 @@
     margin-bottom:16px;
   }
 
+  /* ---- GitHub sync ---- */
+  .sync-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;margin-bottom:18px;}
+  .sync-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+  .sync-status{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--steel);}
+  .sync-status.ok{color:var(--success);}
+  .sync-status.err{color:var(--danger);}
+  .sync-status.busy{color:var(--accent);}
+  .sync-panel{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+  .sync-help{font-size:12px;color:var(--steel);line-height:1.6;margin-bottom:12px;}
+  .sync-help b{color:var(--chalk);}
+  .sync-help a{color:var(--accent);}
+  .sync-help code{background:var(--surface-2);padding:1px 5px;border-radius:3px;font-family:'IBM Plex Mono',monospace;}
+  .sync-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .sync-form .full{grid-column:1/-1;}
+  .sync-form label{display:block;font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:var(--steel);margin-bottom:4px;}
+  .sync-form input{
+    width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--chalk);
+    padding:7px 9px;border-radius:4px;font-family:'IBM Plex Mono',monospace;font-size:13px;
+  }
+  .sync-actions{display:flex;gap:8px;}
+  @media(max-width:520px){ .sync-form{grid-template-columns:1fr;} }
+
   /* ---- Header ---- */
   header.app-head{
     display:flex;
@@ -422,6 +444,30 @@
     </div>
   </header>
 
+  <div class="sync-box" id="syncBox">
+    <div class="sync-head">
+      <span class="sync-status" id="syncStatus">Not connected — data stays in this browser only</span>
+      <button class="btn ghost small" id="syncToggleBtn">GitHub sync</button>
+    </div>
+    <div class="sync-panel" id="syncPanel" style="display:none;">
+      <div class="sync-help">
+        Stores your data as a JSON file in a repo of yours instead of just this browser. Make a <b>private</b> repo (e.g. <code>hyrox-data</code>), then create a <b>fine-grained personal access token</b> at
+        <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">github.com/settings/tokens</a>
+        scoped to only that repo, with <b>Contents: Read and write</b> permission and nothing else. The token is saved only in this browser's storage and sent only directly to GitHub's API — never anywhere else.
+      </div>
+      <div class="sync-form">
+        <div><label for="syncOwner">GitHub username</label><input type="text" id="syncOwner" placeholder="yourusername"></div>
+        <div><label for="syncRepo">Repo name</label><input type="text" id="syncRepo" placeholder="hyrox-data"></div>
+        <div><label for="syncPath">File path</label><input type="text" id="syncPath" placeholder="hyrox-data.json"></div>
+        <div class="full"><label for="syncToken">Fine-grained personal access token</label><input type="password" id="syncToken" placeholder="github_pat_..." autocomplete="off"></div>
+        <div class="full sync-actions">
+          <button class="btn small" id="syncConnectBtn">Connect &amp; sync now</button>
+          <button class="btn ghost small" id="syncDisconnectBtn">Disconnect</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <nav class="tabbar">
     <button class="tab-btn active" data-tab="plan"><span class="num">01</span><span class="label">AI plan</span></button>
     <button class="tab-btn" data-tab="calendar"><span class="num">02</span><span class="label">Calendar</span></button>
@@ -780,6 +826,7 @@ function weeksUntilRace(raceDateStr){
 // STATE + STORAGE
 // ---------------------------------------------------------------
 const STORAGE_KEY = "hyrox-state";
+const GITHUB_CONFIG_KEY = "hyrox-github-config";
 let state = {
   raceDate: null,
   raceLocation: null,
@@ -790,8 +837,137 @@ let state = {
 };
 let uiWeek = 1;
 let saveTimer = null;
+let githubFileSha = null;
+let githubPushTimer = null;
+
+// ---------------------------------------------------------------
+// UTF-8 SAFE BASE64 (GitHub Contents API requires base64 content)
+// ---------------------------------------------------------------
+function utf8ToBase64(str){
+  const bytes = new TextEncoder().encode(str);
+  let binary = "";
+  bytes.forEach(b => binary += String.fromCharCode(b));
+  return btoa(binary);
+}
+function base64ToUtf8(b64){
+  const binary = atob(b64.replace(/\n/g, ""));
+  const bytes = new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++) bytes[i] = binary.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+// ---------------------------------------------------------------
+// GITHUB SYNC — stores state as a JSON file in a repo via the
+// GitHub Contents API, using a token that lives only in this
+// browser's localStorage. Falls back to plain localStorage when
+// no sync is configured.
+// ---------------------------------------------------------------
+function getGithubConfig(){
+  try{
+    const raw = localStorage.getItem(GITHUB_CONFIG_KEY);
+    return raw ? JSON.parse(raw) : null;
+  }catch(e){ return null; }
+}
+function setGithubConfig(cfg){
+  try{
+    if(cfg) localStorage.setItem(GITHUB_CONFIG_KEY, JSON.stringify(cfg));
+    else localStorage.removeItem(GITHUB_CONFIG_KEY);
+  }catch(e){ console.error("Couldn't save GitHub sync config", e); }
+}
+function githubApiUrl(cfg){
+  return `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path}`;
+}
+function githubHeaders(cfg){
+  return {
+    "Authorization": `Bearer ${cfg.token}`,
+    "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+}
+function setSyncStatus(text, cls){
+  const el = document.getElementById("syncStatus");
+  if(!el) return;
+  el.textContent = text;
+  el.className = "sync-status" + (cls ? " "+cls : "");
+}
+
+// Pulls the remote file. Returns parsed JSON, or null if the file doesn't exist yet.
+// Throws on auth/network errors so the caller can surface them.
+async function fetchRemoteState(cfg){
+  const res = await fetch(githubApiUrl(cfg), { headers: githubHeaders(cfg) });
+  if(res.status === 404){ githubFileSha = null; return null; }
+  if(!res.ok){
+    const body = await res.text().catch(()=> "");
+    throw new Error(`GitHub GET ${res.status}: ${body.slice(0,150)}`);
+  }
+  const data = await res.json();
+  githubFileSha = data.sha;
+  return JSON.parse(base64ToUtf8(data.content));
+}
+
+// Pushes the current state to the remote file, retrying once on a sha conflict.
+async function pushRemoteState(cfg, retried){
+  const body = {
+    message: `Update Hyrox training data — ${new Date().toISOString()}`,
+    content: utf8ToBase64(JSON.stringify(state)),
+  };
+  if(githubFileSha) body.sha = githubFileSha;
+  const res = await fetch(githubApiUrl(cfg), {
+    method: "PUT",
+    headers: Object.assign({"Content-Type":"application/json"}, githubHeaders(cfg)),
+    body: JSON.stringify(body),
+  });
+  if(res.status === 409 && !retried){
+    // sha changed remotely since we last fetched — refetch and retry once
+    await fetchRemoteState(cfg);
+    return pushRemoteState(cfg, true);
+  }
+  if(!res.ok){
+    const errBody = await res.text().catch(()=> "");
+    throw new Error(`GitHub PUT ${res.status}: ${errBody.slice(0,150)}`);
+  }
+  const data = await res.json();
+  githubFileSha = data.content.sha;
+}
+
+function scheduleGithubPush(){
+  const cfg = getGithubConfig();
+  if(!cfg) return;
+  clearTimeout(githubPushTimer);
+  setSyncStatus("Syncing…", "busy");
+  githubPushTimer = setTimeout(async ()=>{
+    try{
+      await pushRemoteState(cfg);
+      const t = new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+      setSyncStatus(`Synced ✓ ${t} — ${cfg.owner}/${cfg.repo}`, "ok");
+    }catch(e){
+      console.error("GitHub sync push failed", e);
+      setSyncStatus("Sync error — check token/repo (see console)", "err");
+    }
+  }, 1500);
+}
 
 async function loadState(){
+  const cfg = getGithubConfig();
+  if(cfg){
+    try{
+      setSyncStatus("Connecting to GitHub…", "busy");
+      const remote = await fetchRemoteState(cfg);
+      if(remote){
+        state = Object.assign(state, remote);
+        setSyncStatus(`Synced ✓ — ${cfg.owner}/${cfg.repo}`, "ok");
+      } else {
+        setSyncStatus(`Connected — no data on GitHub yet, will create it — ${cfg.owner}/${cfg.repo}`, "ok");
+      }
+      // mirror to localStorage as an offline fallback
+      try{ await window.storage.set(STORAGE_KEY, JSON.stringify(state), false); }catch(e){}
+      return;
+    }catch(e){
+      console.error("GitHub sync load failed, falling back to local data", e);
+      setSyncStatus("Sync error — using local copy (see console)", "err");
+      // fall through to local load below
+    }
+  }
   try{
     const res = await window.storage.get(STORAGE_KEY, false);
     if(res && res.value){
@@ -812,7 +988,72 @@ function saveState(){
       console.error("Save failed", e);
     }
   }, 350);
+  scheduleGithubPush();
 }
+
+// ---------------------------------------------------------------
+// GITHUB SYNC UI
+// ---------------------------------------------------------------
+document.getElementById("syncToggleBtn").addEventListener("click", ()=>{
+  const panel = document.getElementById("syncPanel");
+  const open = panel.style.display !== "none";
+  panel.style.display = open ? "none" : "block";
+  if(!open){
+    const cfg = getGithubConfig();
+    if(cfg){
+      document.getElementById("syncOwner").value = cfg.owner || "";
+      document.getElementById("syncRepo").value = cfg.repo || "";
+      document.getElementById("syncPath").value = cfg.path || "";
+    }
+  }
+});
+
+document.getElementById("syncConnectBtn").addEventListener("click", async ()=>{
+  const owner = document.getElementById("syncOwner").value.trim();
+  const repo = document.getElementById("syncRepo").value.trim();
+  const path = document.getElementById("syncPath").value.trim() || "hyrox-data.json";
+  const tokenField = document.getElementById("syncToken");
+  const token = tokenField.value.trim();
+  if(!owner || !repo || !token){
+    alert("Fill in your GitHub username, repo name, and a personal access token.");
+    return;
+  }
+  const cfg = {owner, repo, path, token};
+  setSyncStatus("Connecting…", "busy");
+  try{
+    const remote = await fetchRemoteState(cfg);
+    setGithubConfig(cfg);
+    tokenField.value = "";
+    if(remote){
+      const useRemote = confirm("Found existing Hyrox data in this repo. Load it (overwriting what's currently shown here)? Cancel will push your current local data instead, overwriting the file.");
+      if(useRemote){
+        state = Object.assign(state, remote);
+        renderCountdown(); renderPlan(); renderLog(); renderCourseMap(); renderCalendar(); renderTrainerNotes(); renderProgress();
+        setSyncStatus(`Synced ✓ — loaded from ${owner}/${repo}`, "ok");
+      } else {
+        await pushRemoteState(cfg);
+        setSyncStatus(`Synced ✓ — pushed local data to ${owner}/${repo}`, "ok");
+      }
+    } else {
+      await pushRemoteState(cfg);
+      setSyncStatus(`Synced ✓ — created data file in ${owner}/${repo}`, "ok");
+    }
+  }catch(e){
+    console.error("GitHub connect failed", e);
+    setSyncStatus("Connection failed — check username/repo/token (see console)", "err");
+  }
+});
+
+document.getElementById("syncDisconnectBtn").addEventListener("click", ()=>{
+  if(!confirm("Disconnect GitHub sync? Your data stays in this browser and in the GitHub repo, they just won't be linked anymore.")) return;
+  setGithubConfig(null);
+  githubFileSha = null;
+  document.getElementById("syncOwner").value = "";
+  document.getElementById("syncRepo").value = "";
+  document.getElementById("syncPath").value = "";
+  document.getElementById("syncToken").value = "";
+  setSyncStatus("Not connected — data stays in this browser only", "");
+});
 
 // ---------------------------------------------------------------
 // TIME HELPERS
@@ -1737,6 +1978,7 @@ document.getElementById("resetAllBtn").addEventListener("click", async ()=>{
   const defaultRaceDate = "2026-11-14";
   state = {raceDate:defaultRaceDate, raceLocation:"Denver, CO", planCompletion:{}, logs:[], calendar:{}, trainerNotes:[], plan: generatePlan(weeksUntilRace(defaultRaceDate))};
   await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+  scheduleGithubPush();
   raceDateInput.value = state.raceDate;
   raceLocationInput.value = state.raceLocation;
   editingSessionKey = null;

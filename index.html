@@ -454,6 +454,7 @@
         Stores your data as a JSON file in a repo of yours instead of just this browser. Make a <b>private</b> repo (e.g. <code>hyrox-data</code>), then create a <b>fine-grained personal access token</b> at
         <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">github.com/settings/tokens</a>
         scoped to only that repo, with <b>Contents: Read and write</b> permission and nothing else. The token is saved only in this browser's storage and sent only directly to GitHub's API — never anywhere else.
+        Use the exact same username/repo/path on every device — <b>Connect</b> always pulls whatever's already in the repo, it never overwrites it.
       </div>
       <div class="sync-form">
         <div><label for="syncOwner">GitHub username</label><input type="text" id="syncOwner" placeholder="yourusername"></div>
@@ -461,7 +462,8 @@
         <div><label for="syncPath">File path</label><input type="text" id="syncPath" placeholder="hyrox-data.json"></div>
         <div class="full"><label for="syncToken">Fine-grained personal access token</label><input type="password" id="syncToken" placeholder="github_pat_..." autocomplete="off"></div>
         <div class="full sync-actions">
-          <button class="btn small" id="syncConnectBtn">Connect &amp; sync now</button>
+          <button class="btn small" id="syncConnectBtn">Connect (pulls remote data)</button>
+          <button class="btn ghost small" id="syncPushBtn">Force-push local data (overwrite remote)</button>
           <button class="btn ghost small" id="syncDisconnectBtn">Disconnect</button>
         </div>
       </div>
@@ -1025,22 +1027,35 @@ document.getElementById("syncConnectBtn").addEventListener("click", async ()=>{
     setGithubConfig(cfg);
     tokenField.value = "";
     if(remote){
-      const useRemote = confirm("Found existing Hyrox data in this repo. Load it (overwriting what's currently shown here)? Cancel will push your current local data instead, overwriting the file.");
-      if(useRemote){
-        state = Object.assign(state, remote);
-        renderCountdown(); renderPlan(); renderLog(); renderCourseMap(); renderCalendar(); renderTrainerNotes(); renderProgress();
-        setSyncStatus(`Synced ✓ — loaded from ${owner}/${repo}`, "ok");
-      } else {
-        await pushRemoteState(cfg);
-        setSyncStatus(`Synced ✓ — pushed local data to ${owner}/${repo}`, "ok");
-      }
+      // Connect never overwrites the repo — it always pulls what's already there.
+      state = Object.assign(state, remote);
+      renderCountdown(); renderPlan(); renderLog(); renderCourseMap(); renderCalendar(); renderTrainerNotes(); renderProgress();
+      setSyncStatus(`Synced ✓ — loaded from ${owner}/${repo}`, "ok");
     } else {
+      // Nothing in the repo yet, so there's nothing to lose by creating it from local data.
       await pushRemoteState(cfg);
       setSyncStatus(`Synced ✓ — created data file in ${owner}/${repo}`, "ok");
     }
   }catch(e){
     console.error("GitHub connect failed", e);
     setSyncStatus("Connection failed — check username/repo/token (see console)", "err");
+  }
+});
+
+document.getElementById("syncPushBtn").addEventListener("click", async ()=>{
+  const cfg = getGithubConfig();
+  if(!cfg){
+    alert("Connect first, then use this if you specifically need to overwrite the repo with what's on this device.");
+    return;
+  }
+  if(!confirm(`This will overwrite whatever is currently saved in ${cfg.owner}/${cfg.repo}/${cfg.path} with the data on THIS device. Any data that only exists on other devices will be lost. Continue?`)) return;
+  setSyncStatus("Pushing…", "busy");
+  try{
+    await pushRemoteState(cfg);
+    setSyncStatus(`Synced ✓ — force-pushed to ${cfg.owner}/${cfg.repo}`, "ok");
+  }catch(e){
+    console.error("GitHub force-push failed", e);
+    setSyncStatus("Push failed — check token/repo (see console)", "err");
   }
 });
 

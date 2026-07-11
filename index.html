@@ -885,7 +885,9 @@ function githubHeaders(cfg){
   return {
     "Authorization": `Bearer ${cfg.token}`,
     "Accept": "application/vnd.github+json",
-    "X-GitHub-Api-Version": "2022-11-28",
+    // Note: deliberately NOT sending X-GitHub-Api-Version here — GitHub's
+    // CORS policy doesn't allow that header, so browsers block the whole
+    // request (including the PUT body) before it ever reaches GitHub.
   };
 }
 function setSyncStatus(text, cls){

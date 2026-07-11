@@ -451,15 +451,14 @@
     </div>
     <div class="sync-panel" id="syncPanel" style="display:none;">
       <div class="sync-help">
-        Stores your data as a JSON file in a repo of yours instead of just this browser. Make a <b>private</b> repo (e.g. <code>hyrox-data</code>), then create a <b>fine-grained personal access token</b> at
+        Stores your data as <code>hyrox-data.json</code> in a repo of yours instead of just this browser — that filename is fixed, so every device always reads and writes the exact same file. Make a <b>private</b> repo (e.g. <code>hyrox-data</code>), then create a <b>fine-grained personal access token</b> at
         <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">github.com/settings/tokens</a>
         scoped to only that repo, with <b>Contents: Read and write</b> permission and nothing else. The token is saved only in this browser's storage and sent only directly to GitHub's API — never anywhere else.
-        Use the exact same username/repo/path on every device — <b>Connect</b> always pulls whatever's already in the repo, it never overwrites it.
+        <b>Connect</b> always pulls whatever's already in the repo, it never overwrites it.
       </div>
       <div class="sync-form">
         <div><label for="syncOwner">GitHub username</label><input type="text" id="syncOwner" placeholder="yourusername"></div>
         <div><label for="syncRepo">Repo name</label><input type="text" id="syncRepo" placeholder="hyrox-data"></div>
-        <div><label for="syncPath">File path</label><input type="text" id="syncPath" placeholder="hyrox-data.json"></div>
         <div class="full"><label for="syncToken">Fine-grained personal access token</label><input type="password" id="syncToken" placeholder="github_pat_..." autocomplete="off"></div>
         <div class="full sync-actions">
           <button class="btn small" id="syncConnectBtn">Connect (pulls remote data)</button>
@@ -867,7 +866,10 @@ function base64ToUtf8(b64){
 function getGithubConfig(){
   try{
     const raw = localStorage.getItem(GITHUB_CONFIG_KEY);
-    return raw ? JSON.parse(raw) : null;
+    if(!raw) return null;
+    const cfg = JSON.parse(raw);
+    cfg.path = "hyrox-data.json"; // normalize — always the one fixed file, even if an old version saved something else
+    return cfg;
   }catch(e){ return null; }
 }
 function setGithubConfig(cfg){
@@ -1005,7 +1007,6 @@ document.getElementById("syncToggleBtn").addEventListener("click", ()=>{
     if(cfg){
       document.getElementById("syncOwner").value = cfg.owner || "";
       document.getElementById("syncRepo").value = cfg.repo || "";
-      document.getElementById("syncPath").value = cfg.path || "";
     }
   }
 });
@@ -1013,7 +1014,7 @@ document.getElementById("syncToggleBtn").addEventListener("click", ()=>{
 document.getElementById("syncConnectBtn").addEventListener("click", async ()=>{
   const owner = document.getElementById("syncOwner").value.trim();
   const repo = document.getElementById("syncRepo").value.trim();
-  const path = document.getElementById("syncPath").value.trim() || "hyrox-data.json";
+  const path = "hyrox-data.json"; // fixed — never user-editable, so devices can't drift onto different files
   const tokenField = document.getElementById("syncToken");
   const token = tokenField.value.trim();
   if(!owner || !repo || !token){
@@ -1065,7 +1066,6 @@ document.getElementById("syncDisconnectBtn").addEventListener("click", ()=>{
   githubFileSha = null;
   document.getElementById("syncOwner").value = "";
   document.getElementById("syncRepo").value = "";
-  document.getElementById("syncPath").value = "";
   document.getElementById("syncToken").value = "";
   setSyncStatus("Not connected — data stays in this browser only", "");
 });

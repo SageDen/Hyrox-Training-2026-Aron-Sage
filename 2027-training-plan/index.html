@@ -1,0 +1,2303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 Training Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#191815;
+    --surface:#211f1b;
+    --surface-2:#2b2822;
+    --border:#3a372e;
+    --chalk:#efece2;
+    --steel:#9b988c;
+    --accent:#ff5a1f;
+    --accent-dim:#c94c1c;
+    --success:#7fa05e;
+    --danger:#c1443a;
+    --warn:#d4a017;
+    --radius:6px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;background:var(--bg);color:var(--chalk);font-family:'IBM Plex Sans',sans-serif;-webkit-font-smoothing:antialiased;}
+  ::selection{background:var(--accent);color:#1a1a1a;}
+  a{color:var(--accent);}
+  .wrap{max-width:920px;margin:0 auto;padding:16px 14px 72px;}
+  .storage-warning{
+    background:#3a2010;border:1px solid var(--danger);color:#f0c9a8;
+    font-size:13px;line-height:1.5;padding:10px 14px;border-radius:var(--radius);margin-bottom:16px;
+  }
+  header.app-head{padding-bottom:16px;border-bottom:3px solid var(--accent);margin-bottom:16px;}
+  .brand h1{
+    font-family:'Oswald',sans-serif;font-weight:700;font-size:28px;letter-spacing:.6px;
+    margin:0;text-transform:uppercase;line-height:1.1;
+  }
+  .brand h1 span{color:var(--accent);}
+  .brand p{margin:4px 0 0;color:var(--steel);font-size:12px;letter-spacing:.4px;text-transform:uppercase;}
+  .brand a.year-link{display:inline-block;margin-top:8px;padding:8px 0;color:var(--accent);font-size:13px;letter-spacing:.4px;text-transform:uppercase;text-decoration:none;}
+  .race-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px;}
+  .race-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;}
+  .race-box h2{margin:0 0 8px;font-family:'Oswald',sans-serif;font-size:14px;letter-spacing:.4px;text-transform:uppercase;color:var(--steel);font-weight:600;}
+  .race-box label{display:block;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--steel);margin-bottom:4px;}
+  .race-box input[type=date], .race-box input[type=text]{
+    background:var(--surface-2);border:1px solid var(--border);color:var(--chalk);
+    font-family:'IBM Plex Mono',monospace;font-size:16px;padding:8px;border-radius:4px;margin-bottom:6px;width:100%;
+  }
+  .race-fixed{font-size:13px;line-height:1.5;color:#d8d4c8;}
+  .countdown{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;color:var(--accent);margin-top:4px;}
+  .countdown small{font-size:11px;color:var(--steel);display:block;font-weight:400;letter-spacing:.4px;}
+
+  .sync-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;margin-bottom:14px;}
+  .sync-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+  .sync-status{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--steel);}
+  .sync-status.ok{color:var(--success);}
+  .sync-status.err{color:var(--danger);}
+  .sync-status.busy{color:var(--accent);}
+  .sync-panel{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+  .sync-help{font-size:12px;color:var(--steel);line-height:1.6;margin-bottom:12px;}
+  .sync-help b{color:var(--chalk);}
+  .sync-help code{background:var(--surface-2);padding:1px 5px;border-radius:3px;font-family:'IBM Plex Mono',monospace;}
+  .sync-form{display:grid;grid-template-columns:1fr;gap:10px;}
+  .sync-form label{display:block;font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:var(--steel);margin-bottom:4px;}
+  .sync-form input{
+    width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--chalk);
+    padding:10px;border-radius:4px;font-family:'IBM Plex Mono',monospace;font-size:16px;
+  }
+  .sync-actions{display:flex;gap:8px;flex-wrap:wrap;}
+
+  .tabbar{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:16px;
+    position:sticky;top:0;z-index:5;background:var(--bg);padding-top:6px;padding-bottom:6px;
+  }
+  .tab-btn{
+    min-width:0;background:var(--surface);border:1px solid var(--border);
+    color:var(--steel);padding:10px 8px;border-radius:var(--radius);cursor:pointer;
+    font-family:'IBM Plex Sans',sans-serif;text-align:left;
+  }
+  .tab-btn .num{font-family:'IBM Plex Mono',monospace;color:var(--accent-dim);font-size:11px;display:block;}
+  .tab-btn .label{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:14px;letter-spacing:.4px;color:var(--chalk);}
+  .tab-btn.active{border-color:var(--accent);background:var(--surface-2);}
+  .tab-btn.active .num{color:var(--accent);}
+  .panel{display:none;}
+  .panel.active{display:block;}
+  h2.panel-title{
+    font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:20px;letter-spacing:.5px;
+    margin:0 0 14px;padding-left:10px;border-left:4px solid var(--accent);
+  }
+  .plan-head-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;}
+  .plan-head-row h2.panel-title{margin-bottom:0;}
+  .plan-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .plan-span-note{font-size:12px;color:var(--steel);}
+
+  .week-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin:12px 0 14px;}
+  .week-chip{
+    flex:0 0 auto;min-width:52px;height:52px;border-radius:10px;border:1px solid var(--border);
+    background:var(--surface);color:var(--steel);font-family:'IBM Plex Mono',monospace;font-size:11px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;padding:4px;
+  }
+  .week-chip b{font-size:14px;color:inherit;}
+  .week-chip.active{border-color:var(--accent);color:var(--chalk);background:var(--surface-2);}
+  .week-chip.done::after{
+    content:'';position:absolute;bottom:-2px;right:-2px;width:10px;height:10px;border-radius:50%;
+    background:var(--success);border:2px solid var(--bg);
+  }
+  .phase-card{
+    background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);
+    border-radius:var(--radius);padding:12px 14px;margin-bottom:12px;
+  }
+  .phase-card .kicker{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:.6px;text-transform:uppercase;}
+  .phase-card h3{margin:4px 0 6px;font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:18px;}
+  .phase-card p{margin:0;color:#d8d4c8;font-size:14px;line-height:1.55;}
+  .option-row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;}
+  .opt-btn{
+    flex:1 1 140px;background:var(--surface);border:1px solid var(--border);color:var(--chalk);
+    padding:10px;border-radius:var(--radius);cursor:pointer;text-align:left;font-size:13px;
+  }
+  .opt-btn.active{border-color:var(--accent);background:var(--surface-2);}
+  .opt-btn small{display:block;color:var(--steel);margin-top:2px;}
+  .week-focus{color:var(--steel);font-size:13px;margin-bottom:12px;}
+  .week-focus b{color:var(--chalk);}
+
+  .session-card{
+    background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent-dim);
+    border-radius:var(--radius);padding:12px 14px;margin-bottom:10px;
+  }
+  .session-card.complete{border-left-color:var(--success);opacity:.78;}
+  .session-card.other{border-left-color:var(--steel);opacity:.92;}
+  .session-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .session-tag{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--accent);text-transform:uppercase;}
+  .session-head h3{font-family:'Oswald',sans-serif;font-size:16px;margin:2px 0 8px;text-transform:uppercase;letter-spacing:.3px;}
+  .session-detail{margin:0;font-size:14px;line-height:1.6;color:#d8d4c8;}
+  .session-actions{display:flex;gap:6px;flex:0 0 auto;}
+  .icon-btn{
+    width:32px;height:32px;border-radius:4px;border:1px solid var(--border);background:var(--surface-2);
+    color:var(--steel);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;
+  }
+  .complete-check{
+    flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:1px solid var(--border);
+    background:var(--surface-2);color:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;
+  }
+  .complete-check.on{background:var(--success);border-color:var(--success);color:#16210f;}
+  .session-edit-form{display:flex;flex-direction:column;gap:8px;}
+  .session-edit-form label{font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:var(--steel);}
+  .session-edit-form input, .session-edit-form textarea{
+    width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--chalk);
+    padding:10px;border-radius:4px;font-family:'IBM Plex Sans',sans-serif;font-size:16px;
+  }
+  .session-edit-form textarea{min-height:110px;resize:vertical;line-height:1.5;}
+  details.other-option{margin:8px 0 16px;}
+  details.other-option summary{cursor:pointer;color:var(--steel);font-size:14px;margin-bottom:10px;padding:10px 0;min-height:44px;}
+
+  .day-card{
+    background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--border);
+    border-radius:var(--radius);padding:12px 14px;margin-bottom:10px;
+  }
+  .day-card.is-today{border-left-color:var(--accent);}
+  .day-card.is-race{border-left-color:var(--danger);}
+  .day-card.is-done{border-left-color:var(--success);}
+  .day-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;}
+  .day-date{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:15px;letter-spacing:.3px;}
+  .day-date .dow{color:var(--steel);font-size:12px;margin-right:6px;}
+  .planned-line{font-size:13px;color:#d8d4c8;margin:0 0 10px;line-height:1.45;}
+  .entry-count{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--steel);}
+  .entry-list{display:flex;flex-direction:column;gap:10px;margin-bottom:10px;}
+  .entry-card{background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:10px 12px;}
+  .entry-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .entry-label{flex:1;font-size:12px;color:var(--steel);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .day-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px;}
+  .day-fields .full{grid-column:1/-1;}
+  .day-fields label, .log-form label, .import-actions label{
+    display:block;font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:var(--steel);margin-bottom:4px;
+  }
+  .day-fields input, .day-fields select, .day-fields textarea,
+  .log-form select, .log-form input, .log-form textarea{
+    width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--chalk);
+    padding:10px;border-radius:4px;font-family:'IBM Plex Sans',sans-serif;font-size:16px;
+  }
+  .day-fields textarea, .log-form textarea{min-height:44px;resize:vertical;}
+  .day-badge{
+    font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;
+    padding:2px 8px;border-radius:10px;border:1px solid var(--border);color:var(--steel);
+  }
+  .day-badge.today{border-color:var(--accent);color:var(--accent);}
+  .day-badge.race{border-color:var(--danger);color:var(--danger);}
+  .cal-week-stat{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--steel);}
+  .cal-week-stat b{color:var(--accent);}
+
+  .note-card{
+    background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent-dim);
+    border-radius:var(--radius);padding:12px 14px;margin-bottom:10px;
+  }
+  .note-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;}
+  .note-date{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--accent);}
+  .note-body{font-size:14px;color:#d8d4c8;line-height:1.6;white-space:pre-wrap;}
+
+  .import-box,.log-form{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:16px;
+  }
+  .log-form{display:grid;grid-template-columns:1fr;gap:12px;}
+  .import-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .import-help{font-size:13px;color:var(--steel);line-height:1.6;margin:0 0 12px;display:none;}
+  .import-help.open{display:block;}
+  .import-help b{color:var(--chalk);}
+  input.file-input{width:100%;background:var(--surface-2);border:1px dashed var(--border);color:var(--steel);padding:10px;border-radius:4px;font-size:13px;}
+  table.import-table, table.log-table, table.ref-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px;}
+  table.import-table th, table.log-table th, table.ref-table th{
+    text-align:left;color:var(--steel);font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:6px;border-bottom:1px solid var(--border);
+  }
+  table.import-table td, table.log-table td, table.ref-table td{padding:8px 6px;border-bottom:1px solid var(--border);vertical-align:top;}
+  table.import-table select, table.import-table input{
+    background:var(--surface-2);border:1px solid var(--border);color:var(--chalk);padding:6px;border-radius:4px;font-size:13px;width:100%;
+  }
+  table.log-table td.time{font-family:'IBM Plex Mono',monospace;}
+  table.log-table tr.is-pr td.time{color:var(--accent);font-weight:600;}
+  .import-actions{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap;}
+  .table-scroll{overflow-x:auto;}
+  .btn{
+    background:var(--accent);color:#1a1200;border:none;padding:12px 16px;border-radius:4px;
+    font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.5px;font-size:14px;font-weight:600;cursor:pointer;
+  }
+  .btn.ghost{background:transparent;border:1px solid var(--border);color:var(--steel);}
+  .btn.small{padding:8px 10px;font-size:12px;}
+  .pr-strip{display:flex;gap:8px;overflow-x:auto;margin-bottom:18px;padding-bottom:6px;}
+  .pr-card{flex:0 0 auto;min-width:108px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:8px 10px;}
+  .pr-card .pname{font-size:10px;color:var(--steel);text-transform:uppercase;letter-spacing:.5px;}
+  .pr-card .ptime{font-family:'IBM Plex Mono',monospace;font-size:16px;color:var(--accent);margin-top:2px;}
+  .pr-card .ptime.empty{color:var(--border);}
+  .empty-state{color:var(--steel);font-size:13px;padding:16px 0;text-align:center;}
+  .hidden{display:none !important;}
+
+  .course-map{display:flex;align-items:center;overflow-x:auto;padding:14px 4px 20px;margin-bottom:10px;}
+  .cp{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;width:52px;position:relative;}
+  .cp .dot{width:14px;height:14px;border-radius:50%;background:var(--surface-2);border:2px solid var(--border);z-index:1;}
+  .cp.run .dot{width:8px;height:8px;background:var(--border);}
+  .cp.active .dot{background:var(--accent);border-color:var(--accent);}
+  .cp.done .dot{background:var(--success);border-color:var(--success);}
+  .cp .line{position:absolute;top:6px;left:-50%;width:100%;height:2px;background:var(--border);z-index:0;}
+  .cp.done .line, .cp.active .line{background:var(--success);}
+  .cp:first-child .line{display:none;}
+  .cp .cplabel{font-size:9px;color:var(--steel);text-align:center;margin-top:6px;line-height:1.2;}
+  .sim-display{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-align:center;margin-bottom:16px;}
+  .sim-current-tag{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);}
+  .sim-current{font-family:'Oswald',sans-serif;font-size:24px;text-transform:uppercase;margin:4px 0 14px;}
+  .sim-timer{font-family:'IBM Plex Mono',monospace;font-size:48px;font-weight:600;}
+  .sim-sub{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--steel);margin-top:4px;}
+  .sim-controls{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap;}
+  .splits{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:6px 0;}
+  .split-row{display:flex;justify-content:space-between;padding:6px 14px;font-size:13px;border-bottom:1px solid var(--border);}
+  .split-row .sname{color:var(--steel);}
+  .split-row .stime{font-family:'IBM Plex Mono',monospace;}
+
+  .stat-row{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+  .stat-box{flex:1 1 140px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;}
+  .stat-box .n{font-family:'IBM Plex Mono',monospace;font-size:22px;color:var(--accent);}
+  .stat-box .l{font-size:11px;color:var(--steel);text-transform:uppercase;letter-spacing:.5px;margin-top:2px;}
+  .chart-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;height:260px;margin-bottom:20px;}
+  .pr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;}
+  .chart-controls select{width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--chalk);padding:10px;border-radius:4px;font-size:16px;margin-bottom:10px;}
+
+  .ref-block{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px;}
+  .ref-block h3{margin:0 0 8px;font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:16px;}
+  .ref-block p, .ref-block li{color:#d8d4c8;font-size:14px;line-height:1.55;}
+  .ref-block ul{margin:0;padding-left:18px;}
+  .warn-box{border-color:var(--warn);background:#2a2414;}
+  .ref-row{padding:8px 0;border-bottom:1px solid var(--border);}
+  .ref-row:last-child{border-bottom:none;}
+  .ref-row b{display:block;margin-bottom:2px;}
+  footer.app-foot{margin-top:30px;text-align:center;}
+  .mile-bar{display:flex;align-items:flex-end;gap:3px;height:90px;margin:10px 0 6px;overflow-x:auto;}
+  .mile-bar span{flex:1 0 10px;background:var(--accent);opacity:.85;border-radius:2px 2px 0 0;min-width:8px;}
+
+  @media(min-width:720px){
+    .wrap{padding:20px 16px 60px;}
+    .brand h1{font-size:34px;}
+    .tabbar{grid-template-columns:repeat(7,minmax(0,1fr));}
+    .race-grid{grid-template-columns:1fr 1fr;}
+    .sync-form{grid-template-columns:1fr 1fr;}
+    .sync-form .full{grid-column:1/-1;}
+    .log-form{grid-template-columns:1fr 1fr;}
+    .log-form .full{grid-column:1/-1;}
+    .day-fields{grid-template-columns:1fr 1fr 1fr 1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="storage-warning" id="storageWarning" style="display:none;">
+    Your browser is blocking local storage, so nothing you enter here will be saved after you leave or reload this page. Try a normal browser window.
+  </div>
+
+  <header class="app-head">
+    <div class="brand">
+      <h1>2027 <span>Training Plan</span></h1>
+      <p>Colfax Half · May 16, 2027 · then HYROX</p>
+      <a class="year-link" href="../">2026 HYROX Prep</a>
+    </div>
+    <div class="race-grid">
+      <div class="race-box">
+        <h2>Colfax Half Marathon</h2>
+        <div class="race-fixed">Sunday, May 16, 2027 · 6:30 AM · City Park<br>13.1 mi · first target, date fixed</div>
+        <div class="countdown" id="colfaxCountdown">—</div>
+      </div>
+      <div class="race-box">
+        <h2>HYROX</h2>
+        <label for="hyroxDateInput">Race date</label>
+        <input type="date" id="hyroxDateInput">
+        <label for="hyroxLocationInput">Location</label>
+        <input type="text" id="hyroxLocationInput" placeholder="City, or race name">
+        <div class="countdown" id="hyroxCountdown">— <small>set a date</small></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="sync-box" id="syncBox">
+    <div class="sync-head">
+      <span class="sync-status" id="syncStatus">Not connected — data stays in this browser only</span>
+      <button class="btn ghost small" id="syncToggleBtn">GitHub sync</button>
+    </div>
+    <div class="sync-panel" id="syncPanel" style="display:none;">
+      <div class="sync-help">
+        Stores this 2027 plan as <code>2027-training-plan.json</code> in a repo of yours. That filename is fixed, so this app never reads or writes <code>hyrox-data.json</code>. You can use the same private repo as the 2026 tracker (for example <code>Hyrox-Data</code>). Create a fine-grained personal access token at
+        <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">github.com/settings/tokens</a>
+        scoped to only that repo, with <b>Contents: Read and write</b>. The token stays in this browser and is sent only to GitHub.
+        <b>Connect</b> always pulls whatever is already in the repo.
+      </div>
+      <div class="sync-form">
+        <div><label for="syncOwner">GitHub username</label><input type="text" id="syncOwner" placeholder="SageDen"></div>
+        <div><label for="syncRepo">Repo name</label><input type="text" id="syncRepo" placeholder="Hyrox-Data"></div>
+        <div class="full"><label for="syncToken">Fine-grained personal access token</label><input type="password" id="syncToken" placeholder="github_pat_..." autocomplete="off"></div>
+        <div class="full sync-actions">
+          <button class="btn small" id="syncConnectBtn">Connect (pulls remote data)</button>
+          <button class="btn ghost small" id="syncPushBtn">Force-push local data (overwrite remote)</button>
+          <button class="btn ghost small" id="syncDisconnectBtn">Disconnect</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="tabbar">
+    <button class="tab-btn active" data-tab="plan"><span class="num">01</span><span class="label">Plan</span></button>
+    <button class="tab-btn" data-tab="calendar"><span class="num">02</span><span class="label">Calendar</span></button>
+    <button class="tab-btn" data-tab="trainer"><span class="num">03</span><span class="label">Notes</span></button>
+    <button class="tab-btn" data-tab="log"><span class="num">04</span><span class="label">Log</span></button>
+    <button class="tab-btn" data-tab="sim"><span class="num">05</span><span class="label">Simulate</span></button>
+    <button class="tab-btn" data-tab="progress"><span class="num">06</span><span class="label">Progress</span></button>
+    <button class="tab-btn" data-tab="reference"><span class="num">07</span><span class="label">Reference</span></button>
+  </nav>
+
+  <section class="panel active" id="panel-plan">
+    <div class="plan-head-row">
+      <h2 class="panel-title">Plan</h2>
+      <div class="plan-head-actions">
+        <span class="plan-span-note" id="planSpanNote"></span>
+        <button class="btn ghost small" id="jumpPlanTodayBtn">This week</button>
+      </div>
+    </div>
+    <div class="week-strip" id="weekStrip"></div>
+    <div id="phaseCard"></div>
+    <div class="option-row" id="optionRow"></div>
+    <div class="week-focus" id="weekFocus"></div>
+    <div id="sessionList"></div>
+    <details class="other-option" id="otherOptionWrap">
+      <summary id="otherOptionSummary">See the other weekend option</summary>
+      <div id="otherSessionList"></div>
+    </details>
+  </section>
+
+  <section class="panel" id="panel-calendar">
+    <div class="plan-head-row">
+      <h2 class="panel-title">Calendar</h2>
+      <div class="plan-head-actions">
+        <span class="plan-span-note" id="calSpanNote"></span>
+        <button class="btn ghost small" id="jumpTodayBtn">Jump to today</button>
+      </div>
+    </div>
+    <div class="week-strip" id="calWeekStrip"></div>
+    <div class="plan-head-row">
+      <div class="week-focus" id="calWeekRange"></div>
+      <div class="cal-week-stat" id="calWeekStat"></div>
+    </div>
+    <div id="dayList"></div>
+  </section>
+
+  <section class="panel" id="panel-trainer">
+    <h2 class="panel-title">Trainer notes</h2>
+    <form class="log-form" id="trainerForm">
+      <div>
+        <label for="trainerDate">Date</label>
+        <input type="date" id="trainerDate" required>
+      </div>
+      <div class="full">
+        <label for="trainerNote">Note</label>
+        <textarea id="trainerNote" placeholder="Coaching cues, form fixes, things to work on, feedback from your trainer..." style="min-height:100px;" required></textarea>
+      </div>
+      <div class="full"><button type="submit" class="btn">Add note</button></div>
+    </form>
+    <div id="trainerNotesWrap"></div>
+  </section>
+
+  <section class="panel" id="panel-log">
+    <h2 class="panel-title">Workout log</h2>
+    <div class="pr-strip" id="prStrip"></div>
+    <div class="import-box" id="importBox">
+      <div class="import-head">
+        <div>
+          <div class="session-tag">Import</div>
+          <h3 style="font-family:'Oswald',sans-serif;font-size:16px;text-transform:uppercase;margin:2px 0 4px;">From Garmin Connect</h3>
+        </div>
+        <button class="btn ghost small" id="importToggle">How it works</button>
+      </div>
+      <div class="import-help" id="importHelp">
+        Garmin doesn't offer live sync to a local app. On Garmin Connect, open the activity, hit lap during the workout at each station transition, then use <b>Export CSV</b> to download the lap table. Upload it below and map each lap to an exercise. For a run, you can also log distance and pace in the form.
+      </div>
+      <input type="file" id="garminFile" accept=".csv" class="file-input">
+      <div id="importPreviewWrap"></div>
+    </div>
+
+    <form class="log-form" id="logForm">
+      <div>
+        <label for="logExercise">Type</label>
+        <select id="logExercise"></select>
+      </div>
+      <div>
+        <label for="logDate">Date</label>
+        <input type="date" id="logDate" required>
+      </div>
+      <div id="logTimeWrap">
+        <label for="logTime" id="logTimeLabel">Time (mm:ss)</label>
+        <input type="text" class="mono" id="logTime" placeholder="04:35 or 1:04:35">
+      </div>
+      <div id="logDistanceWrap" class="hidden">
+        <label for="logDistance">Distance (mi)</label>
+        <input type="number" step="0.01" min="0" id="logDistance" placeholder="6.2">
+      </div>
+      <div id="logPaceWrap" class="hidden">
+        <label for="logPace">Pace (min/mi)</label>
+        <input type="text" class="mono" id="logPace" placeholder="9:20">
+      </div>
+      <div id="logDurationWrap" class="hidden">
+        <label for="logDuration">Duration (min)</label>
+        <input type="number" min="0" id="logDuration" placeholder="60">
+      </div>
+      <div>
+        <label for="logReps">Reps / load (optional)</label>
+        <input type="text" id="logReps" placeholder="e.g. 100 wall balls @ 6kg">
+      </div>
+      <div class="full">
+        <label for="logNotes">Notes</label>
+        <textarea id="logNotes" placeholder="How it felt, pacing, anything to remember"></textarea>
+      </div>
+      <div class="full"><button type="submit" class="btn">Add entry</button></div>
+    </form>
+    <div class="table-scroll" id="logTableWrap"></div>
+  </section>
+
+  <section class="panel" id="panel-sim">
+    <h2 class="panel-title">Race simulator</h2>
+    <div class="course-map" id="courseMap"></div>
+    <div class="sim-display">
+      <div class="sim-current-tag" id="simTag">READY</div>
+      <div class="sim-current" id="simCurrent">Run 1 · 1km</div>
+      <div class="sim-timer" id="simTimer">00:00.0</div>
+      <div class="sim-sub" id="simTotal">Total 00:00.0</div>
+      <div class="sim-controls">
+        <button class="btn" id="simStartBtn">Start</button>
+        <button class="btn ghost" id="simNextBtn" disabled>Next station</button>
+        <button class="btn ghost" id="simResetBtn">Reset</button>
+      </div>
+    </div>
+    <div class="splits" id="splitsBox"></div>
+  </section>
+
+  <section class="panel" id="panel-progress">
+    <h2 class="panel-title">Progress</h2>
+    <div class="stat-row" id="statRow"></div>
+    <div class="chart-controls">
+      <select id="chartExercise"></select>
+    </div>
+    <div class="chart-box"><canvas id="progressChart"></canvas></div>
+    <h3 style="font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:15px;color:var(--steel);margin-bottom:10px;">Personal records</h3>
+    <div class="pr-grid" id="prGrid"></div>
+  </section>
+
+  <section class="panel" id="panel-reference">
+    <h2 class="panel-title">Reference</h2>
+    <div id="referenceWrap"></div>
+  </section>
+
+  <footer class="app-foot">
+    <button class="btn ghost small" id="resetAllBtn">Reset all data</button>
+  </footer>
+</div>
+
+<script>
+window.storage = {
+  async get(key, shared){
+    try{
+      const raw = localStorage.getItem((shared?'shared:':'')+key);
+      if(raw === null) return null;
+      return {key, value: raw, shared: !!shared};
+    }catch(e){ return null; }
+  },
+  async set(key, value, shared){
+    try{
+      localStorage.setItem((shared?'shared:':'')+key, value);
+      return {key, value, shared: !!shared};
+    }catch(e){ return null; }
+  },
+  async delete(key, shared){
+    try{
+      localStorage.removeItem((shared?'shared:':'')+key);
+      return {key, deleted:true, shared: !!shared};
+    }catch(e){ return null; }
+  }
+};
+
+(function checkStorageHealth(){
+  try{
+    const testKey = "__hyrox_2027_storage_test__";
+    localStorage.setItem(testKey, "1");
+    localStorage.removeItem(testKey);
+  }catch(e){
+    const banner = document.getElementById("storageWarning");
+    if(banner) banner.style.display = "block";
+  }
+})();
+
+const PLAN_START = "2027-01-04";
+const COLFAX_DATE = "2027-05-16";
+const COLFAX_LOCATION = "City Park";
+const HYROX_BLOCK_START = "2027-06-14";
+const DEFAULT_HYROX_HORIZON = "2027-12-27";
+const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+
+const PHASES = [
+  {
+    key:"base", label:"Base", dates:"Jan 4 – Jan 31", focus:"Base and ramp",
+    note:"Rebuild load and speed gradually after the holiday block. Ultra Fit sprints stay controlled, and lunges stay shallow and unloaded.",
+    week:[
+      ["Mon","Ultra Fit, 9:00 AM","Before (arrive early): 5 min easy ski or row, then 3 × 250 m SkiErg, starting controlled and building toward 2:20/500 m pace. Ultra Fit: sprint efforts at about 85%, not all-out. After: band-assisted Nordic hamstring curls 3 × 4–6 with a slow lowering; Copenhagen side planks 2 × 20 sec per side; wall balls 3 × 20."],
+      ["Tue","Easy run, 30–40 min + yoga","Conversational pace on flat ground. Then 2 × 8 single-leg Romanian deadlifts per side and 2 × 10 band hamstring curls. Surrender Yin at 12:00 PM or 4:30 PM."],
+      ["Wed","Alpha Olympic lifting","Time per Life Time app. Technique first. Keep snatch and clean pulls crisp and stop each set with 2–3 reps in reserve. After class, keep the squat rack: heel-elevated back squat or front squat 4 × 5 at about RPE 7, adding a little weight weekly. Romanian deadlift 3 × 8 with a 3-second lowering, smooth and never grinding. Weighted step-ups or rear-foot-elevated split squats 3 × 8 per leg. Pull-ups or barbell rows 3 × 8, plus one set of dips or triceps pushdowns."],
+      ["Thu","Rest","Full rest or a short walk, leaving fresh legs for Friday."],
+      ["Fri","Long run, easy","4 mi in week 1, building to 6 mi by the week of Jan 25. Walk breaks are fine."],
+      ["Sat","Lift with Sandy + yoga","Short warm-up, then light stations first: 3 × 500 m ski with 1 min rest, at an easy pace, and 2 × 5 controlled burpee broad jumps. Lift with Sandy, upper body and core, 3 rounds: dumbbell press 10, row 10 and Pallof press 10 per side. Then 2 strength moves: farmers carry and 2 × 6 bodyweight reverse lunges per leg. Surrender Yin at 10:45 AM."],
+      ["Sun","Quality: relaxed strides","15 min easy, then 6 × 20-second strides at about 85% with full walk-back recovery, 10 min easy. Keep these relaxed so you're ready for Monday."]
+    ],
+    alt:[
+      ["Mon","Ultra Fit, 9:00 AM","Before (arrive early): 5 min easy ski or row, then 3 × 250 m SkiErg, starting controlled and building toward 2:20/500 m pace. Ultra Fit: sprint efforts at about 85%, not all-out. After: band-assisted Nordic hamstring curls 3 × 4–6 with a slow lowering; Copenhagen side planks 2 × 20 sec per side; wall balls 3 × 20."],
+      ["Tue","Easy run, 30–40 min + yoga","Conversational pace on flat ground. Then 2 × 8 single-leg Romanian deadlifts per side and 2 × 10 band hamstring curls. Surrender Yin at 12:00 PM or 4:30 PM."],
+      ["Wed","Alpha Olympic lifting","Time per Life Time app. Technique first. Keep snatch and clean pulls crisp and stop each set with 2–3 reps in reserve. After class, keep the squat rack: heel-elevated back squat or front squat 4 × 5 at about RPE 7, adding a little weight weekly. Romanian deadlift 3 × 8 with a 3-second lowering, smooth and never grinding. Weighted step-ups or rear-foot-elevated split squats 3 × 8 per leg. Pull-ups or barbell rows 3 × 8, plus one set of dips or triceps pushdowns."],
+      ["Thu","Rest","Full rest or a short walk, leaving fresh legs for Friday."],
+      ["Fri","Quality run + lift with Sandy","Morning: 15 min easy, 6 × 20-second strides at about 85% with full walk-back recovery, 10 min easy. Later: short warm-up, 500 m easy row and 5 controlled burpees, then lift with Sandy, upper body and core, 3 rounds of dumbbell press 10, row 10, overhead press 8 and Pallof press 10 per side. Finish with one farmers carry set and 10 wall balls."],
+      ["Sat","Rest + yoga","Surrender Yin at 10:45 AM. Easy walking is fine."],
+      ["Sun","Long run, easy","4 mi in week 1, building to 6 mi by the week of Jan 25. Walk breaks are fine. Optional Surrender Yin at 5:15 PM."]
+    ]
+  },
+  {
+    key:"build", label:"Build", dates:"Feb 1 – Mar 28", focus:"Build",
+    note:"Add tempo and cruise intervals, and let the long run climb with a cutback every fourth week. Lunges progress to light load only if the hamstring stays quiet.",
+    week:[
+      ["Mon","Ultra Fit, 9:00 AM","Before (arrive early): 5 min easy ski or row, then 3 × 250 m SkiErg, each rep a little quicker, aiming for 2:20/500 m pace. Ultra Fit: full class effort is fine if the hamstring is 0–3/10. After: Nordic hamstring curls 3 × 5–6 with a slow lowering, assisted only as needed; Copenhagen side planks 2 × 20–30 sec per side; 100 wall balls for time."],
+      ["Tue","Easy run, 40–45 min + yoga","Conversational. Then 3 × 8 single-leg Romanian deadlifts per side. Surrender Yin at 12:00 PM or 4:30 PM."],
+      ["Wed","Alpha Olympic lifting","Time per Life Time app. Train the programmed lifts as coached, but skip grinding max attempts. After class, keep the squat rack: heel-elevated back squat or front squat 4 × 5, continuing small weekly increases while staying around RPE 7–8. Romanian deadlift 3 × 8 with a 3-second lowering, smooth and never grinding. Weighted step-ups or rear-foot-elevated split squats 3 × 8 per leg, adding a little weight weekly. Pull-ups or barbell rows 3 × 8, plus one set of dips or triceps pushdowns."],
+      ["Thu","Rest","Full rest or a short walk, leaving fresh legs for Friday."],
+      ["Fri","Long run, easy","7 mi building to 10 mi, with cutback weeks as listed above."],
+      ["Sat","Lift with Sandy + yoga","Short warm-up, then stations first, alternating weeks: 4 × 500 m ski building toward 2:20, or 4 × 500 m row building toward 2:00, with 1 min rest. Lift with Sandy, upper body and core, 3 rounds: bench or dumbbell press 8, pull-ups or pulldowns 8, row 10. Then 2–3 related strength moves: sled push, farmers carry 30 m and 2 × 8 walking lunges per leg with light dumbbells. Surrender Yin at 10:45 AM."],
+      ["Sun","Quality: tempo or cruise intervals","Alternate weeks. Tempo: 15 min easy, 20–25 min comfortably hard, 10 min easy. Cruise: 4 × 6 min at tempo effort with 2 min jog."]
+    ],
+    alt:[
+      ["Mon","Ultra Fit, 9:00 AM","Before (arrive early): 5 min easy ski or row, then 3 × 250 m SkiErg, each rep a little quicker, aiming for 2:20/500 m pace. Ultra Fit: full class effort is fine if the hamstring is 0–3/10. After: Nordic hamstring curls 3 × 5–6 with a slow lowering, assisted only as needed; Copenhagen side planks 2 × 20–30 sec per side; 100 wall balls for time."],
+      ["Tue","Easy run, 40–45 min + yoga","Conversational. Then 3 × 8 single-leg Romanian deadlifts per side. Surrender Yin at 12:00 PM or 4:30 PM."],
+      ["Wed","Alpha Olympic lifting","Time per Life Time app. Train the programmed lifts as coached, but skip grinding max attempts. After class, keep the squat rack: heel-elevated back squat or front squat 4 × 5, continuing small weekly increases while staying around RPE 7–8. Romanian deadlift 3 × 8 with a 3-second lowering, smooth and never grinding. Weighted step-ups or rear-foot-elevated split squats 3 × 8 per leg, adding a little weight weekly. Pull-ups or barbell rows 3 × 8, plus one set of dips or triceps pushdowns."],
+      ["Thu","Rest","Full rest or a short walk, leaving fresh legs for Friday."],
+      ["Fri","Quality run + lift with Sandy","Morning: alternate tempo (15 min easy, 20–25 min comfortably hard, 10 min easy) and cruise intervals (4 × 6 min at tempo effort with 2 min jog). Later: short warm-up and 2 × 500 m ski at a steady pace, then lift with Sandy, upper body and core, 3 rounds of bench or dumbbell press 8, pull-ups or pulldowns 8, row 10 and farmers carry 30 m. Finish with sled push and 15 wall balls."],
+      ["Sat","Rest + yoga","Surrender Yin at 10:45 AM. Easy walking is fine."],
+      ["Sun","Long run, easy","7 mi building to 10 mi, with cutback weeks as listed above. Optional Surrender Yin at 5:15 PM."]
+    ]
+  },
+  {
+    key:"specific", label:"Peak", dates:"Mar 29 – May 2", focus:"Specific and peak",
+    note:"Shift quality toward half-marathon pace and put some goal-pace miles inside the long run. The longest runs are 12 mi.",
+    week:[
+      ["Mon","Ultra Fit, 9:00 AM","Before (arrive early): 5 min easy ski or row, then 3 × 250 m SkiErg at 2:20/500 m pace. Ultra Fit: full effort. After: Nordic hamstring curls 3 × 4–6 with a slow lowering; Copenhagen side planks 2 × 20–30 sec per side; 100 wall balls for time."],
+      ["Tue","Easy run, 40–45 min + yoga","Conversational, plus 6 × 20-second relaxed strides. Surrender Yin at 12:00 PM or 4:30 PM."],
+      ["Wed","Alpha Olympic lifting","Time per Life Time app. Normal class. Don't chase new maxes in the last month before the race. After class, keep the squat rack and hold your current weights: heel-elevated back squat or front squat 4 × 5 at about RPE 7. Romanian deadlift 3 × 8 with a 3-second lowering, smooth and never grinding. Weighted step-ups or rear-foot-elevated split squats 3 × 8 per leg. Pull-ups or barbell rows 3 × 8, plus one set of dips or triceps pushdowns."],
+      ["Thu","Rest","Full rest or a short walk, leaving fresh legs for Friday."],
+      ["Fri","Long run","10–12 mi. In the weeks of Apr 12 and Apr 26, run the last 3–4 mi at goal half pace."],
+      ["Sat","Lift with Sandy + yoga","Short warm-up, then stations first: 3 couplets of 250 m run into 5–8 burpees at a comfortable pace. Lift with Sandy, upper body and core, 3 rounds at moderate load. Then 2 related strength moves: sled push into farmers carry, and 2 × 8 reverse lunges per leg. Stop well short of fatigue. Surrender Yin at 10:45 AM."],
+      ["Sun","Quality: half-marathon pace","2 mi easy, then 3–5 mi at goal half pace (continuous or 3 × 1.5 mi with 2 min jog), 1–2 mi easy."]
+    ],
+    alt:[
+      ["Mon","Ultra Fit, 9:00 AM","Before (arrive early): 5 min easy ski or row, then 3 × 250 m SkiErg at 2:20/500 m pace. Ultra Fit: full effort. After: Nordic hamstring curls 3 × 4–6 with a slow lowering; Copenhagen side planks 2 × 20–30 sec per side; 100 wall balls for time."],
+      ["Tue","Easy run, 40–45 min + yoga","Conversational, plus 6 × 20-second relaxed strides. Surrender Yin at 12:00 PM or 4:30 PM."],
+      ["Wed","Alpha Olympic lifting","Time per Life Time app. Normal class. Don't chase new maxes in the last month before the race. After class, keep the squat rack and hold your current weights: heel-elevated back squat or front squat 4 × 5 at about RPE 7. Romanian deadlift 3 × 8 with a 3-second lowering, smooth and never grinding. Weighted step-ups or rear-foot-elevated split squats 3 × 8 per leg. Pull-ups or barbell rows 3 × 8, plus one set of dips or triceps pushdowns."],
+      ["Thu","Rest","Full rest or a short walk, leaving fresh legs for Friday."],
+      ["Fri","Quality run + lift with Sandy","Morning: 2 mi easy, 3–5 mi at goal half pace (continuous or 3 × 1.5 mi with 2 min jog), 1–2 mi easy. Later: warm up and do 2 couplets of 250 m run into 5 burpees, then lift with Sandy, upper body and core, 3 rounds at moderate load. Finish with 15 wall balls and a 30 m farmers carry."],
+      ["Sat","Rest + yoga","Surrender Yin at 10:45 AM. Easy walking is fine."],
+      ["Sun","Long run","10–12 mi. In the weeks of Apr 12 and Apr 26, run the last 3–4 mi at goal half pace. Optional Surrender Yin at 5:15 PM."]
+    ]
+  },
+  {
+    key:"taper", label:"Taper", dates:"May 3 – May 16", focus:"Taper and race week",
+    note:"Cut volume, keep a little intensity. Use either option in the week of May 3. In race week, both options end with the race on Sunday, May 16, 6:30 AM, in City Park.",
+    week:[
+      ["Mon","Ultra Fit, 9:00 AM","May 3: before class, 5 min easy ski or row and 2 × 250 m easy SkiErg; Ultra Fit as normal; after class, light add-ons only: 2 × 3 easy Nordics, 1 × 20 sec Copenhagen side plank per side, 2 × 15 wall balls. May 10: no add-ons; during Ultra Fit, take the sprints at about 85% and shorten the strength pieces."],
+      ["Tue","Easy run, 30 min + yoga","Relaxed, with 4 strides. Gentle yoga on May 4 is fine; on race-week May 11, keep any stretching very easy."],
+      ["Wed","Alpha Olympic lifting","Time per Life Time app. May 5: moderate loads in class; afterward, light add-ons only: 2 × 5 easy heel-elevated or front squats and 2 × 6 assisted pull-ups, or skip them. May 12: technique only in class, light weights, no heavy pulls from the floor, and no add-ons."],
+      ["Thu","Rest","Full rest."],
+      ["Fri","Long run or easy run","May 7: 7 mi easy. May 14: 20 min easy with 4 strides."],
+      ["Sat","Lift with Sandy, light + yoga","May 8: upper body only, 2 rounds at light to moderate load. May 15: skip lifting or do a 15 min shakeout, and pick up your packet at the expo (no race-day pickup)."],
+      ["Sun","Short quality or race","May 9: 10 min easy, 2 × 1 mi at goal half pace with 2 min jog, 10 min easy. May 16: Colfax Half Marathon, 13.1 mi."]
+    ],
+    alt:[
+      ["Mon","Ultra Fit, 9:00 AM","May 3: before class, 5 min easy ski or row and 2 × 250 m easy SkiErg; Ultra Fit as normal; after class, light add-ons only: 2 × 3 easy Nordics, 1 × 20 sec Copenhagen side plank per side, 2 × 15 wall balls. May 10: no add-ons; during Ultra Fit, take the sprints at about 85% and shorten the strength pieces."],
+      ["Tue","Easy run, 30 min + yoga","Relaxed, with 4 strides. Gentle yoga on May 4 is fine; on race-week May 11, keep any stretching very easy."],
+      ["Wed","Alpha Olympic lifting","Time per Life Time app. May 5: moderate loads in class; afterward, light add-ons only: 2 × 5 easy heel-elevated or front squats and 2 × 6 assisted pull-ups, or skip them. May 12: technique only in class, light weights, no heavy pulls from the floor, and no add-ons."],
+      ["Thu","Rest","Full rest."],
+      ["Fri","Short quality + lift with Sandy","May 7: 3 × 1 mi at goal half pace, then light upper body with Sandy, 2 rounds. May 14: 20 min easy with 4 strides; lifting is optional and very light."],
+      ["Sat","Rest or shakeout","May 8: rest or Surrender Yin. May 15: rest or a 15 min shakeout, and pick up your packet at the expo (no race-day pickup)."],
+      ["Sun","Long run or race","May 9: 7 mi easy. May 16: Colfax Half Marathon, 13.1 mi."]
+    ]
+  },
+  {
+    key:"recover", label:"Recover", dates:"May 17 – Jun 13", focus:"Recovery",
+    note:"Let the legs come back before the HYROX block. Keep both classes and the lift with Sandy easy.",
+    week:[
+      ["Mon","Ultra Fit, 9:00 AM","Week 1 after the race: skip Ultra Fit or take it very easy, with no add-ons. From week 2: before class, 5 min easy ski or row and 3 × 250 m easy SkiErg; after class, 2 × 4 assisted or easy Nordics with a slow lowering, Copenhagen side planks 2 × 20 sec per side, and 2–3 × 20 wall balls. Return to 100 wall balls for time only when recovered."],
+      ["Tue","Walk or easy jog, 30 min + yoga","Walk in the first week. Surrender Yin at 12:00 PM or 4:30 PM."],
+      ["Wed","Alpha Olympic lifting","Time per Life Time app. Light to moderate loads for the first two weeks. Week 1: no add-ons. From week 2, keep the squat rack: heel-elevated back squat or front squat 2–3 × 5 at RPE 6, building back to 4 × 5. Romanian deadlift 2–3 × 8 with a 3-second lowering, smooth and never grinding. Weighted step-ups or rear-foot-elevated split squats 2–3 × 8 per leg. Pull-ups or barbell rows 2–3 × 8, plus one set of dips or triceps pushdowns."],
+      ["Thu","Rest","Full rest or a short walk."],
+      ["Fri","Easy run, 3–5 mi","Walk in the first few days after the race, then build back gradually."],
+      ["Sat","Lift with Sandy, light + yoga","Light upper body and core, 2–3 rounds. Surrender Yin at 10:45 AM."],
+      ["Sun","Easy run or cross-training","30 min easy jog, bike, row or a hike. No hard efforts in this phase."]
+    ],
+    alt:[
+      ["Mon","Ultra Fit, 9:00 AM","Week 1 after the race: skip Ultra Fit or take it very easy, with no add-ons. From week 2: before class, 5 min easy ski or row and 3 × 250 m easy SkiErg; after class, 2 × 4 assisted or easy Nordics with a slow lowering, Copenhagen side planks 2 × 20 sec per side, and 2–3 × 20 wall balls. Return to 100 wall balls for time only when recovered."],
+      ["Tue","Walk or easy jog, 30 min + yoga","Walk in the first week. Surrender Yin at 12:00 PM or 4:30 PM."],
+      ["Wed","Alpha Olympic lifting","Time per Life Time app. Light to moderate loads for the first two weeks. Week 1: no add-ons. From week 2, keep the squat rack: heel-elevated back squat or front squat 2–3 × 5 at RPE 6, building back to 4 × 5. Romanian deadlift 2–3 × 8 with a 3-second lowering, smooth and never grinding. Weighted step-ups or rear-foot-elevated split squats 2–3 × 8 per leg. Pull-ups or barbell rows 2–3 × 8, plus one set of dips or triceps pushdowns."],
+      ["Thu","Rest","Full rest or a short walk."],
+      ["Fri","Lift with Sandy, light","Light upper body and core, 2–3 rounds, plus a 20–30 min easy jog from the second week."],
+      ["Sat","Rest + yoga","Surrender Yin at 10:45 AM. Easy walking is fine."],
+      ["Sun","Easy run, 3–5 mi","Build back gradually. Optional Surrender Yin at 5:15 PM."]
+    ]
+  },
+  {
+    key:"hyrox", label:"HYROX", dates:"Jun 14 onward", focus:"HYROX block, race TBD",
+    note:"Race TBD: no next Denver HYROX has been announced. This block is built from your 2026 calendar and logs. On class days, warm up briefly, do HYROX stations first, take your normal class, then add 2–3 strength moves related to that class.",
+    week:[
+      ["Mon","Ski + Ultra Fit, 9:00 AM","Before (arrive early): 5 min easy ski or row, then 3 × 250 m SkiErg at 2:20/500 m pace or faster. Every other week, do the ski benchmark instead: 5 × 500 m at 2:20 or slightly faster, with 1 min rest. Take Ultra Fit as normal. After: Nordic hamstring curls 3 × 4–6 with a slow lowering; Copenhagen side planks 2 × 20–30 sec per side; 100 wall balls for time. In HYROX taper weeks, cut these to light or none."],
+      ["Tue","Easy run, 40 min + yoga","Zone 2 run, or easy GTX or cycling if your legs are tired. Then eccentric hamstring work: 2–3 × 5 Nordics with a 4–5 second lowering, 2 × 8 eccentric leg curls, and 3 × 10 hip slides. Surrender Yin at 12:00 PM or 4:30 PM."],
+      ["Wed","Row + Alpha Olympic lifting","Time per Life Time app. Short warm-up, then 5 × 500 m row at 2:00/500 m or slightly faster, with 1 min rest. Do Alpha as normal. After class, keep the squat rack: heel-elevated back squat or front squat 4 × 5 at about RPE 7. Romanian deadlift 3 × 8 with a 3-second lowering, smooth and never grinding. For the first two weeks of this block, weighted step-ups or rear-foot-elevated split squats 3 × 8 per leg; then gradually replace sets with loaded walking lunges, following the sandbag lunge progression below. Pull-ups or barbell rows 3 × 8, plus one set of dips or triceps pushdowns. In HYROX taper weeks, cut these to light or none."],
+      ["Thu","Rest or gentle yoga","Rest, walk, do an easy 20 min cycle, or take a yin yoga class. Use this slot for PT or hip work if needed."],
+      ["Fri","Long run, 6–8 mi","Mostly easy. Every other week, include 4–8 × 1 km splits at HYROX race pace, with easy jogging or walking between them. In a simulation week, the full race sim replaces this run."],
+      ["Sat","Stations + lift with Sandy + yoga","Short warm-up, then 4 couplets: 500 m run into 10–15 burpees or burpee broad jumps. Lift with Sandy: upper body, core and carries, 3 rounds of press, row and farmers carries. Finish with 2 related strength moves, such as sled push into farmers carry and triceps extensions, then the lunge set for this stage of the block. Surrender Yin at 10:45 AM."],
+      ["Sun","Run repeats + HYROX stations","Short warm-up, then 5 × 400 m at your 1 km race pace or about 5% faster, with 1 min rest. Every other week, recover fully and do 50 burpees for time; otherwise do 3 rounds of sled push or sled pull and farmers carry. On simulation weeks, keep Sunday easy."]
+    ],
+    alt:[
+      ["Mon","Ski + Ultra Fit, 9:00 AM","Before (arrive early): 5 min easy ski or row, then 3 × 250 m SkiErg at 2:20/500 m pace or faster. Every other week, do the ski benchmark instead: 5 × 500 m at 2:20 or slightly faster, with 1 min rest. Take Ultra Fit as normal. After: Nordic hamstring curls 3 × 4–6 with a slow lowering; Copenhagen side planks 2 × 20–30 sec per side; 100 wall balls for time. In HYROX taper weeks, cut these to light or none."],
+      ["Tue","Easy run, 40 min + yoga","Zone 2 run, or easy GTX or cycling if your legs are tired. Then eccentric hamstring work: 2–3 × 5 Nordics with a 4–5 second lowering, 2 × 8 eccentric leg curls, and 3 × 10 hip slides. Surrender Yin at 12:00 PM or 4:30 PM."],
+      ["Wed","Row + Alpha Olympic lifting","Time per Life Time app. Short warm-up, then 5 × 500 m row at 2:00/500 m or slightly faster, with 1 min rest. Do Alpha as normal. After class, keep the squat rack: heel-elevated back squat or front squat 4 × 5 at about RPE 7. Romanian deadlift 3 × 8 with a 3-second lowering, smooth and never grinding. For the first two weeks of this block, weighted step-ups or rear-foot-elevated split squats 3 × 8 per leg; then gradually replace sets with loaded walking lunges, following the sandbag lunge progression below. Pull-ups or barbell rows 3 × 8, plus one set of dips or triceps pushdowns. In HYROX taper weeks, cut these to light or none."],
+      ["Thu","Rest or gentle yoga","Rest, walk, do an easy 20 min cycle, or take a yin yoga class. Use this slot for PT or hip work if needed."],
+      ["Fri","HYROX stations + lift with Sandy","Short warm-up, then 5 × 400 m at your 1 km race pace or about 5% faster, with 1 min rest, followed by 3 couplets of 500 m run into 10–15 burpees. Every other week, replace the couplets with 50 burpees for time after a full recovery. Later, do a shorter upper-body lift with Sandy, 2 sled or carry sets, and the lunge set for this stage. In a simulation week, the full race sim replaces this session."],
+      ["Sat","Rest + yoga","Surrender Yin at 10:45 AM. Easy walking is fine. In a simulation week, an optional light upper-body lift with Sandy can move to today."],
+      ["Sun","Long run, 6–8 mi","Mostly easy. Every other week, include 4–8 × 1 km splits at HYROX race pace. In a simulation week, run easy or rest. Optional Surrender Yin at 5:15 PM."]
+    ]
+  }
+];
+
+const LONG_RUNS = [
+  { week:"Jan 4", start:"2027-01-04", mi:4, phase:"Base", note:"" },
+  { week:"Jan 11", start:"2027-01-11", mi:5, phase:"Base", note:"" },
+  { week:"Jan 18", start:"2027-01-18", mi:5, phase:"Base", note:"" },
+  { week:"Jan 25", start:"2027-01-25", mi:6, phase:"Base", note:"" },
+  { week:"Feb 1", start:"2027-02-01", mi:7, phase:"Build", note:"" },
+  { week:"Feb 8", start:"2027-02-08", mi:7, phase:"Build", note:"" },
+  { week:"Feb 15", start:"2027-02-15", mi:8, phase:"Build", note:"" },
+  { week:"Feb 22", start:"2027-02-22", mi:6, phase:"Build", note:"Cutback" },
+  { week:"Mar 1", start:"2027-03-01", mi:8, phase:"Build", note:"" },
+  { week:"Mar 8", start:"2027-03-08", mi:9, phase:"Build", note:"" },
+  { week:"Mar 15", start:"2027-03-15", mi:10, phase:"Build", note:"" },
+  { week:"Mar 22", start:"2027-03-22", mi:8, phase:"Build", note:"Cutback" },
+  { week:"Mar 29", start:"2027-03-29", mi:10, phase:"Peak", note:"" },
+  { week:"Apr 5", start:"2027-04-05", mi:11, phase:"Peak", note:"" },
+  { week:"Apr 12", start:"2027-04-12", mi:12, phase:"Peak", note:"Last 3 mi at goal pace" },
+  { week:"Apr 19", start:"2027-04-19", mi:9, phase:"Peak", note:"Cutback" },
+  { week:"Apr 26", start:"2027-04-26", mi:12, phase:"Peak", note:"Last 4 mi at goal pace" },
+  { week:"May 3", start:"2027-05-03", mi:7, phase:"Taper", note:"" },
+  { week:"May 10", start:"2027-05-10", mi:13.1, phase:"Race week", note:"Race Sun, May 16" }
+];
+
+const LUNGE_STAGES = [
+  { weeks:[1,2], stage:"Weeks 1–2", lunges:"3 × 20 m reverse or walking", load:"Bodyweight" },
+  { weeks:[3,4], stage:"Weeks 3–4", lunges:"4 × 20 m walking", load:"Light sandbag" },
+  { weeks:[5,6], stage:"Weeks 5–6", lunges:"2 × 40 m walking", load:"Light sandbag" },
+  { weeks:[7,8], stage:"Weeks 7–8", lunges:"2 × 50 m walking", load:"Moderate sandbag" },
+  { weeks:[9,99], stage:"Weeks 9+", lunges:"75 m, then 100 m", load:"Race-weight sandbag" }
+];
+
+const SIM_BRIEFS = {
+  1: { lead:"7 wks out", title:"Simulation 1", detail:"Full race at a controlled, steady effort. Note which stations and transitions cost time." },
+  2: { lead:"4–5 wks out", title:"Simulation 2", detail:"Two to three weeks after the first. Run at a strong, hard pace." },
+  3: { lead:"2 wks out", title:"Simulation 3", detail:"Go hard, close to race effort, and use the same food and fuel you plan to take on race day." }
+};
+
+const HYROX_TAPER = [
+  { title:"After the final simulation", detail:"Check your resting heart rate each morning and deload until it returns to your normal level." },
+  { title:"Once resting heart rate is normal", detail:"Train for 1–2 days, then take a lower-intensity deload day. Repeat until 3–5 days before the race, and deload again if resting heart rate rises." },
+  { title:"2–4 days before the race", detail:"Eat an extra 50–80 g of carbohydrates each day. Only deload or easy movement days: walking, light cycling or gentle yoga." }
+];
+
+const STATIONS = [
+  {key:"skierg", name:"SkiErg", dist:"1000m", kind:"time"},
+  {key:"sled_push", name:"Sled Push", dist:"50m", kind:"time"},
+  {key:"sled_pull", name:"Sled Pull", dist:"50m", kind:"time"},
+  {key:"burpee_bj", name:"Burpee Broad Jumps", dist:"80m", kind:"time"},
+  {key:"row", name:"Rowing", dist:"1000m", kind:"time"},
+  {key:"farmers", name:"Farmers Carry", dist:"200m", kind:"time"},
+  {key:"lunges", name:"Sandbag Lunges", dist:"100m", kind:"time"},
+  {key:"wallballs", name:"Wall Balls", dist:"75-100 reps", kind:"time"}
+];
+const EXTRA_EXERCISES = [
+  {key:"run1k", name:"1km Run", dist:"", kind:"run"},
+  {key:"easy_run", name:"Easy run", dist:"", kind:"run"},
+  {key:"long_run", name:"Long run", dist:"", kind:"run"},
+  {key:"quality_run", name:"Quality run", dist:"", kind:"run"},
+  {key:"half", name:"Half marathon", dist:"13.1 mi", kind:"run"},
+  {key:"yoga", name:"Yoga", dist:"", kind:"yoga"},
+  {key:"ski_bench", name:"Ski benchmark 5×500 m", dist:"", kind:"time"},
+  {key:"row_bench", name:"Row benchmark 5×500 m", dist:"", kind:"time"},
+  {key:"run_400", name:"5×400 m", dist:"", kind:"time"},
+  {key:"burpees50", name:"50 burpees for time", dist:"", kind:"time"},
+  {key:"fullrace", name:"Full race simulation", dist:"", kind:"time"}
+];
+const ALL_EXERCISES = [...STATIONS, ...EXTRA_EXERCISES];
+
+const RACE_SEQUENCE = [
+  {type:"run", key:"run1k", label:"Run 1", dist:"1km"},
+  {type:"station", key:"skierg", label:"SkiErg", dist:"1000m"},
+  {type:"run", key:"run1k", label:"Run 2", dist:"1km"},
+  {type:"station", key:"sled_push", label:"Sled Push", dist:"50m"},
+  {type:"run", key:"run1k", label:"Run 3", dist:"1km"},
+  {type:"station", key:"sled_pull", label:"Sled Pull", dist:"50m"},
+  {type:"run", key:"run1k", label:"Run 4", dist:"1km"},
+  {type:"station", key:"burpee_bj", label:"Burpee Broad Jumps", dist:"80m"},
+  {type:"run", key:"run1k", label:"Run 5", dist:"1km"},
+  {type:"station", key:"row", label:"Rowing", dist:"1000m"},
+  {type:"run", key:"run1k", label:"Run 6", dist:"1km"},
+  {type:"station", key:"farmers", label:"Farmers Carry", dist:"200m"},
+  {type:"run", key:"run1k", label:"Run 7", dist:"1km"},
+  {type:"station", key:"lunges", label:"Sandbag Lunges", dist:"100m"},
+  {type:"run", key:"run1k", label:"Run 8", dist:"1km"},
+  {type:"station", key:"wallballs", label:"Wall Balls", dist:"75-100 reps"}
+];
+
+const STORAGE_KEY = "hyrox-2027-training-plan-state";
+const GITHUB_CONFIG_KEY = "hyrox-2027-training-plan-github-config";
+const GITHUB_PATH = "2027-training-plan.json";
+
+let state = {
+  hyroxDate: null,
+  hyroxLocation: null,
+  weekOptions: {},
+  planCompletion: {},
+  sessionEdits: {},
+  logs: [],
+  calendar: {},
+  trainerNotes: []
+};
+let uiWeek = 1;
+let uiCalWeek = 1;
+let saveTimer = null;
+let githubFileSha = null;
+let githubPushTimer = null;
+let editingSessionKey = null;
+let planWeeks = [];
+
+function pad2(n){ return String(n).padStart(2,'0'); }
+function toISODate(d){ return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; }
+function parseISO(s){ return new Date(s + "T00:00:00"); }
+function addDays(d, n){ const c = new Date(d); c.setDate(c.getDate()+n); return c; }
+function todayISO(){ const t = new Date(); t.setHours(0,0,0,0); return toISODate(t); }
+function mondayOnOrBefore(iso){
+  const d = parseISO(iso);
+  const day = d.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  return toISODate(addDays(d, diff));
+}
+function fmtShort(iso){
+  return parseISO(iso).toLocaleDateString('en-US',{month:'short', day:'numeric'});
+}
+function fmtDay(iso){
+  return parseISO(iso).toLocaleDateString('en-US',{weekday:'short', month:'short', day:'numeric'});
+}
+function daysBetween(a,b){
+  return Math.round((parseISO(b) - parseISO(a)) / 86400000);
+}
+function escapeAttr(str){ return String(str||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;"); }
+function escapeHtml(str){ return String(str||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function phaseForWeekStart(start){
+  if(start < "2027-02-01") return PHASES[0];
+  if(start < "2027-03-29") return PHASES[1];
+  if(start < "2027-05-03") return PHASES[2];
+  if(start < "2027-05-17") return PHASES[3];
+  if(start < "2027-06-14") return PHASES[4];
+  return PHASES[5];
+}
+function longRunFor(start){ return LONG_RUNS.find(r => r.start === start) || null; }
+function weekOption(start){ return state.weekOptions[start] === "B" ? "B" : "A"; }
+function lungeStageFor(blockWeek){
+  return LUNGE_STAGES.find(s => blockWeek >= s.weeks[0] && blockWeek <= s.weeks[1]) || LUNGE_STAGES[LUNGE_STAGES.length-1];
+}
+
+function planEndMonday(){
+  if(state.hyroxDate){
+    const raceMon = mondayOnOrBefore(state.hyroxDate);
+    return raceMon < HYROX_BLOCK_START ? HYROX_BLOCK_START : raceMon;
+  }
+  return mondayOnOrBefore(DEFAULT_HYROX_HORIZON);
+}
+
+function hyroxWeekStarts(){
+  const starts = [];
+  let cur = HYROX_BLOCK_START;
+  const end = planEndMonday();
+  while(cur <= end){
+    starts.push(cur);
+    cur = toISODate(addDays(parseISO(cur), 7));
+  }
+  return starts;
+}
+
+function closestWeek(starts, targetISO, used){
+  let best = null, bestDiff = Infinity;
+  starts.forEach(s => {
+    if(used.has(s)) return;
+    const fri = toISODate(addDays(parseISO(s), 4));
+    const diff = Math.abs(daysBetween(fri, targetISO));
+    if(diff < bestDiff){ bestDiff = diff; best = s; }
+  });
+  return best;
+}
+
+function hyroxFit(){
+  const starts = hyroxWeekStarts();
+  const fit = { simByWeek:{}, taperWeeks:new Set(), raceWeek:null };
+  if(!state.hyroxDate) return fit;
+  fit.raceWeek = mondayOnOrBefore(state.hyroxDate);
+  const used = new Set();
+  const targets = [
+    { n:1, date: toISODate(addDays(parseISO(state.hyroxDate), -49)) },
+    { n:2, date: toISODate(addDays(parseISO(state.hyroxDate), -32)) },
+    { n:3, date: toISODate(addDays(parseISO(state.hyroxDate), -14)) }
+  ];
+  targets.forEach(t => {
+    const week = closestWeek(starts.filter(s => s < fit.raceWeek || (s === fit.raceWeek && state.hyroxDate >= toISODate(addDays(parseISO(s),4)))), t.date, used);
+    if(week){
+      used.add(week);
+      fit.simByWeek[week] = t.n;
+    }
+  });
+  const sim3 = Object.keys(fit.simByWeek).find(w => fit.simByWeek[w] === 3);
+  starts.forEach(s => {
+    if(sim3 && s > sim3) fit.taperWeeks.add(s);
+    if(s === fit.raceWeek) fit.taperWeeks.add(s);
+  });
+  return fit;
+}
+
+function applyLongRun(detail, start){
+  const lr = longRunFor(start);
+  if(!lr) return detail;
+  const extra = lr.note ? ` ${lr.note}.` : "";
+  return `This week: ${lr.mi} mi.${extra} ${detail}`;
+}
+
+function specializeTaperDetail(detail, start){
+  const weekDates = [];
+  for(let i=0;i<7;i++) weekDates.push(toISODate(addDays(parseISO(start), i)));
+  const months = {Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5};
+  const hits = [];
+  const re = /(May|Apr|Jun)\s+(\d{1,2})/g;
+  let m;
+  while((m = re.exec(detail))){
+    const iso = `2027-${pad2(months[m[1]]+1)}-${pad2(parseInt(m[2],10))}`;
+    if(weekDates.includes(iso)) hits.push(m[0]);
+  }
+  if(!hits.length) return detail;
+  return detail;
+}
+
+function buildSessions(rows, start, option, phase, hyroxMeta){
+  return rows.map((row, idx) => {
+    const date = toISODate(addDays(parseISO(start), idx));
+    let title = row[1];
+    let detail = row[2];
+    if(phase.key !== "hyrox" && phase.key !== "recover" && phase.key !== "taper"){
+      if(/long run/i.test(title)) detail = applyLongRun(detail, start);
+    }
+    if(phase.key === "taper") detail = specializeTaperDetail(detail, start);
+    if(phase.key === "hyrox" && hyroxMeta){
+      const even = hyroxMeta.blockWeek % 2 === 0;
+      if(row[0] === "Mon"){
+        detail += even
+          ? " This week: ski benchmark, 5 × 500 m at 2:20 or slightly faster, with 1 min rest."
+          : " This week: 3 × 250 m SkiErg at 2:20/500 m pace or faster.";
+      }
+      if((option === "A" && row[0] === "Fri") || (option === "B" && row[0] === "Sun")){
+        if(/long run/i.test(title)){
+          detail += even
+            ? " This week: include 4–8 × 1 km splits at HYROX race pace, with easy jogging or walking between them."
+            : " This week: mostly easy.";
+        }
+      }
+      if(option === "A" && row[0] === "Sun"){
+        detail += even
+          ? " This week: recover fully and do 50 burpees for time."
+          : " This week: 3 rounds of sled push or sled pull and farmers carry.";
+      }
+      if(option === "B" && row[0] === "Fri"){
+        detail += even
+          ? " This week: replace the couplets with 50 burpees for time after a full recovery."
+          : " This week: 3 couplets of 500 m run into 10–15 burpees.";
+      }
+      const lunge = lungeStageFor(hyroxMeta.blockWeek);
+      if(/lunge set for this stage/i.test(detail) || /sandbag lunge progression/i.test(detail)){
+        detail += ` Lunge stage this week: ${lunge.stage}, ${lunge.lunges}, ${lunge.load}.`;
+      }
+      if(hyroxMeta.simNum){
+        const sim = SIM_BRIEFS[hyroxMeta.simNum];
+        const simDay = option === "A" ? "Fri" : "Fri";
+        if(row[0] === simDay){
+          title = sim.title;
+          detail = `${sim.lead}: ${sim.detail} In a simulation week, the full race sim replaces this session.`;
+        }
+        if(option === "A" && row[0] === "Sun"){
+          title = "Easy or rest";
+          detail = "On simulation weeks, keep Sunday easy.";
+        }
+        if(option === "B" && row[0] === "Sat"){
+          detail = "Surrender Yin at 10:45 AM. Easy walking is fine. In a simulation week, an optional light upper-body lift with Sandy can move to today.";
+        }
+        if(option === "B" && row[0] === "Sun"){
+          title = "Easy run or rest";
+          detail = "In a simulation week, run easy or rest. Optional Surrender Yin at 5:15 PM.";
+        }
+      }
+      if(hyroxMeta.taper && (row[0] === "Mon" || row[0] === "Wed") && !/cut these to light or none/i.test(detail)){
+        detail += " In HYROX taper weeks, cut these to light or none.";
+      }
+      if(state.hyroxDate && date === state.hyroxDate){
+        title = "HYROX race";
+        detail = `HYROX race day${state.hyroxLocation ? " · " + state.hyroxLocation : ""}.`;
+      } else if(state.hyroxDate){
+        const until = daysBetween(date, state.hyroxDate);
+        if(until < 0){
+          title = "Rest";
+          detail = "Full rest or a short walk.";
+        } else if(until >= 1 && until <= 5){
+          title = "Deload or easy movement";
+          detail = until <= 4 ? HYROX_TAPER[2].detail : HYROX_TAPER[1].detail;
+        }
+      }
+    }
+    if(date === COLFAX_DATE){
+      title = "Colfax Half Marathon";
+      detail = "Colfax Half Marathon, 13.1 mi. Sunday, May 16, 2027, 6:30 AM, City Park.";
+    }
+    const editKey = `${start}|${option}|${row[0]}`;
+    const edited = state.sessionEdits[editKey];
+    if(edited){
+      title = edited.title || title;
+      detail = edited.detail || detail;
+    }
+    return { day: row[0], date, title, detail, editKey };
+  });
+}
+
+function generatePlan(){
+  const weeks = [];
+  let cur = PLAN_START;
+  const end = planEndMonday();
+  const fit = hyroxFit();
+  let blockWeek = 0;
+  let sim3Week = Object.keys(fit.simByWeek).find(w => fit.simByWeek[w] === 3) || null;
+  while(cur <= end){
+    const phase = phaseForWeekStart(cur);
+    if(phase.key === "hyrox") blockWeek++;
+    const lr = longRunFor(cur);
+    const hyroxMeta = phase.key === "hyrox" ? {
+      blockWeek,
+      simNum: fit.simByWeek[cur] || null,
+      taper: fit.taperWeeks.has(cur),
+      afterFinalSim: !!(sim3Week && cur > sim3Week)
+    } : null;
+    let focus = phase.focus;
+    let note = phase.note;
+    if(phase.key === "hyrox" && !state.hyroxDate){
+      focus = "HYROX block, race TBD";
+      note = phase.note;
+    } else if(phase.key === "hyrox" && hyroxMeta.simNum){
+      focus = SIM_BRIEFS[hyroxMeta.simNum].title;
+      note = `${SIM_BRIEFS[hyroxMeta.simNum].lead}. ${SIM_BRIEFS[hyroxMeta.simNum].detail}`;
+    } else if(phase.key === "hyrox" && hyroxMeta.taper){
+      focus = "HYROX taper";
+      note = HYROX_TAPER.map(t => t.detail).join(" ");
+    } else if(phase.key === "hyrox"){
+      focus = "HYROX block";
+      note = "On class days, warm up briefly, do HYROX stations first, take your normal class, then add 2–3 strength moves related to that class.";
+    }
+    weeks.push({
+      start: cur,
+      end: toISODate(addDays(parseISO(cur), 6)),
+      phaseKey: phase.key,
+      phaseLabel: lr && lr.phase === "Race week" ? "Race week" : phase.label,
+      dates: `${fmtShort(cur)} – ${fmtShort(toISODate(addDays(parseISO(cur), 6)))}`,
+      focus,
+      note,
+      longRun: lr,
+      optionA: buildSessions(phase.week, cur, "A", phase, hyroxMeta),
+      optionB: buildSessions(phase.alt, cur, "B", phase, hyroxMeta)
+    });
+    cur = toISODate(addDays(parseISO(cur), 7));
+  }
+  return weeks;
+}
+
+function currentSessions(week){
+  return weekOption(week.start) === "B" ? week.optionB : week.optionA;
+}
+function otherSessions(week){
+  return weekOption(week.start) === "B" ? week.optionA : week.optionB;
+}
+
+function utf8ToBase64(str){
+  const bytes = new TextEncoder().encode(str);
+  let binary = "";
+  bytes.forEach(b => binary += String.fromCharCode(b));
+  return btoa(binary);
+}
+function base64ToUtf8(b64){
+  const binary = atob(b64.replace(/\n/g, ""));
+  const bytes = new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++) bytes[i] = binary.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function getGithubConfig(){
+  try{
+    const raw = localStorage.getItem(GITHUB_CONFIG_KEY);
+    if(!raw) return null;
+    const cfg = JSON.parse(raw);
+    cfg.path = GITHUB_PATH;
+    return cfg;
+  }catch(e){ return null; }
+}
+function setGithubConfig(cfg){
+  try{
+    if(cfg) localStorage.setItem(GITHUB_CONFIG_KEY, JSON.stringify(cfg));
+    else localStorage.removeItem(GITHUB_CONFIG_KEY);
+  }catch(e){ console.error("Couldn't save GitHub sync config", e); }
+}
+function githubApiUrl(cfg){
+  return `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path}`;
+}
+function githubHeaders(cfg){
+  return { "Authorization": `Bearer ${cfg.token}`, "Accept": "application/vnd.github+json" };
+}
+function setSyncStatus(text, cls){
+  const el = document.getElementById("syncStatus");
+  if(!el) return;
+  el.textContent = text;
+  el.className = "sync-status" + (cls ? " "+cls : "");
+}
+async function fetchRemoteState(cfg){
+  const res = await fetch(githubApiUrl(cfg), { headers: githubHeaders(cfg) });
+  if(res.status === 404){ githubFileSha = null; return null; }
+  if(!res.ok){
+    const body = await res.text().catch(()=> "");
+    throw new Error(`GitHub GET ${res.status}: ${body.slice(0,150)}`);
+  }
+  const data = await res.json();
+  githubFileSha = data.sha;
+  return JSON.parse(base64ToUtf8(data.content));
+}
+async function pushRemoteState(cfg, retried){
+  const body = {
+    message: `Update 2027 training plan data — ${new Date().toISOString()}`,
+    content: utf8ToBase64(JSON.stringify(state))
+  };
+  if(githubFileSha) body.sha = githubFileSha;
+  const res = await fetch(githubApiUrl(cfg), {
+    method: "PUT",
+    headers: Object.assign({"Content-Type":"application/json"}, githubHeaders(cfg)),
+    body: JSON.stringify(body)
+  });
+  if(res.status === 409 && !retried){
+    await fetchRemoteState(cfg);
+    return pushRemoteState(cfg, true);
+  }
+  if(!res.ok){
+    const errBody = await res.text().catch(()=> "");
+    throw new Error(`GitHub PUT ${res.status}: ${errBody.slice(0,150)}`);
+  }
+  const data = await res.json();
+  githubFileSha = data.content.sha;
+}
+function scheduleGithubPush(){
+  const cfg = getGithubConfig();
+  if(!cfg) return;
+  clearTimeout(githubPushTimer);
+  setSyncStatus("Syncing…", "busy");
+  githubPushTimer = setTimeout(async ()=>{
+    try{
+      await pushRemoteState(cfg);
+      const t = new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+      setSyncStatus(`Synced ✓ ${t} — ${cfg.owner}/${cfg.repo}/${GITHUB_PATH}`, "ok");
+    }catch(e){
+      console.error("GitHub sync push failed", e);
+      setSyncStatus("Sync error — check token/repo (see console)", "err");
+    }
+  }, 1500);
+}
+function normalizeState(){
+  if(!state.weekOptions) state.weekOptions = {};
+  if(!state.planCompletion) state.planCompletion = {};
+  if(!state.sessionEdits) state.sessionEdits = {};
+  if(!state.logs) state.logs = [];
+  if(!state.calendar) state.calendar = {};
+  if(!state.trainerNotes) state.trainerNotes = [];
+}
+async function loadState(){
+  const cfg = getGithubConfig();
+  if(cfg){
+    try{
+      setSyncStatus("Connecting to GitHub…", "busy");
+      const remote = await fetchRemoteState(cfg);
+      if(remote){
+        state = Object.assign(state, remote);
+        setSyncStatus(`Synced ✓ — ${cfg.owner}/${cfg.repo}/${GITHUB_PATH}`, "ok");
+      } else {
+        setSyncStatus(`Connected — no 2027 data on GitHub yet, will create ${GITHUB_PATH} — ${cfg.owner}/${cfg.repo}`, "ok");
+      }
+      try{ await window.storage.set(STORAGE_KEY, JSON.stringify(state), false); }catch(e){}
+      normalizeState();
+      return;
+    }catch(e){
+      console.error("GitHub sync load failed, falling back to local data", e);
+      setSyncStatus("Sync error — using local copy (see console)", "err");
+    }
+  }
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    if(res && res.value){
+      state = Object.assign(state, JSON.parse(res.value));
+    }
+  }catch(e){
+    console.log("No saved state yet, starting fresh.");
+  }
+  normalizeState();
+}
+function saveState(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    try{ await window.storage.set(STORAGE_KEY, JSON.stringify(state), false); }
+    catch(e){ console.error("Save failed", e); }
+  }, 350);
+  scheduleGithubPush();
+}
+
+document.getElementById("syncToggleBtn").addEventListener("click", ()=>{
+  const panel = document.getElementById("syncPanel");
+  const open = panel.style.display !== "none";
+  panel.style.display = open ? "none" : "block";
+  if(!open){
+    const cfg = getGithubConfig();
+    if(cfg){
+      document.getElementById("syncOwner").value = cfg.owner || "";
+      document.getElementById("syncRepo").value = cfg.repo || "";
+    }
+  }
+});
+document.getElementById("syncConnectBtn").addEventListener("click", async ()=>{
+  const owner = document.getElementById("syncOwner").value.trim();
+  const repo = document.getElementById("syncRepo").value.trim();
+  const tokenField = document.getElementById("syncToken");
+  const token = tokenField.value.trim();
+  if(!owner || !repo || !token){
+    alert("Fill in your GitHub username, repo name, and a personal access token.");
+    return;
+  }
+  const cfg = {owner, repo, path: GITHUB_PATH, token};
+  setSyncStatus("Connecting…", "busy");
+  try{
+    const remote = await fetchRemoteState(cfg);
+    setGithubConfig(cfg);
+    tokenField.value = "";
+    if(remote){
+      state = Object.assign(state, remote);
+      normalizeState();
+      rebuildPlan();
+      renderAll();
+      setSyncStatus(`Synced ✓ — loaded from ${owner}/${repo}/${GITHUB_PATH}`, "ok");
+    } else {
+      await pushRemoteState(cfg);
+      setSyncStatus(`Synced ✓ — created ${GITHUB_PATH} in ${owner}/${repo}`, "ok");
+    }
+  }catch(e){
+    console.error("GitHub connect failed", e);
+    setSyncStatus("Connection failed — check username/repo/token (see console)", "err");
+  }
+});
+document.getElementById("syncPushBtn").addEventListener("click", async ()=>{
+  const cfg = getGithubConfig();
+  if(!cfg){
+    alert("Connect first, then use this if you specifically need to overwrite the repo with what's on this device.");
+    return;
+  }
+  if(!confirm(`This will overwrite whatever is currently saved in ${cfg.owner}/${cfg.repo}/${cfg.path} with the data on THIS device. Continue?`)) return;
+  setSyncStatus("Pushing…", "busy");
+  try{
+    await pushRemoteState(cfg);
+    setSyncStatus(`Synced ✓ — force-pushed to ${cfg.owner}/${cfg.repo}/${GITHUB_PATH}`, "ok");
+  }catch(e){
+    console.error("GitHub force-push failed", e);
+    setSyncStatus("Push failed — check token/repo (see console)", "err");
+  }
+});
+document.getElementById("syncDisconnectBtn").addEventListener("click", ()=>{
+  if(!confirm("Disconnect GitHub sync? Your data stays in this browser and in the GitHub repo, they just won't be linked anymore.")) return;
+  setGithubConfig(null);
+  githubFileSha = null;
+  document.getElementById("syncOwner").value = "";
+  document.getElementById("syncRepo").value = "";
+  document.getElementById("syncToken").value = "";
+  setSyncStatus("Not connected — data stays in this browser only", "");
+});
+
+function secToClock(sec){
+  sec = Math.round(sec);
+  const h = Math.floor(sec/3600);
+  const m = Math.floor((sec%3600)/60);
+  const s = sec%60;
+  if(h>0) return `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function clockToSec(str){
+  if(!str) return null;
+  const parts = str.trim().split(":").map(p=>p.trim());
+  if(parts.length < 2 || parts.length > 3) return null;
+  const nums = parts.map(p=>parseFloat(p));
+  if(nums.some(n=>isNaN(n))) return null;
+  let sec;
+  if(nums.length === 3) sec = nums[0]*3600 + nums[1]*60 + nums[2];
+  else sec = nums[0]*60 + nums[1];
+  return Math.round(sec);
+}
+function msToClock(ms){
+  const totalSec = ms/1000;
+  const m = Math.floor(totalSec/60);
+  const s = Math.floor(totalSec%60);
+  const t = Math.floor((totalSec*10)%10);
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${t}`;
+}
+function exerciseByKey(key){ return ALL_EXERCISES.find(e=>e.key===key); }
+function exerciseName(key){
+  const found = exerciseByKey(key);
+  return found ? found.name : key;
+}
+function paceFrom(seconds, miles){
+  if(!seconds || !miles) return null;
+  return seconds / miles;
+}
+function formatPace(secPerMi){
+  if(secPerMi == null) return "";
+  const m = Math.floor(secPerMi/60);
+  const s = Math.round(secPerMi%60);
+  return `${m}:${String(s).padStart(2,'0')}/mi`;
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("panel-"+btn.dataset.tab).classList.add("active");
+    if(btn.dataset.tab === "progress") renderProgress();
+    if(btn.dataset.tab === "calendar") renderCalendar();
+    if(btn.dataset.tab === "trainer") renderTrainerNotes();
+    if(btn.dataset.tab === "reference") renderReference();
+  });
+});
+
+function countdownHTML(dateStr, loc){
+  if(!dateStr) return "— <small>set a date</small>";
+  const today = new Date(); today.setHours(0,0,0,0);
+  const race = parseISO(dateStr);
+  const days = Math.round((race - today) / 86400000);
+  const locBit = loc ? ` · ${escapeHtml(loc)}` : "";
+  if(days > 0) return `${days} <small>days to race${locBit}</small>`;
+  if(days === 0) return `Today <small>race day${locBit}</small>`;
+  return `+${Math.abs(days)} <small>days since race${locBit}</small>`;
+}
+function renderCountdown(){
+  document.getElementById("colfaxCountdown").innerHTML = countdownHTML(COLFAX_DATE, COLFAX_LOCATION);
+  document.getElementById("hyroxCountdown").innerHTML = countdownHTML(state.hyroxDate, state.hyroxLocation);
+}
+document.getElementById("hyroxDateInput").addEventListener("change", ()=>{
+  state.hyroxDate = document.getElementById("hyroxDateInput").value || null;
+  saveState();
+  rebuildPlan();
+  renderCountdown();
+  renderPlan();
+  renderCalendar();
+});
+document.getElementById("hyroxLocationInput").addEventListener("change", ()=>{
+  state.hyroxLocation = document.getElementById("hyroxLocationInput").value.trim() || null;
+  saveState();
+  rebuildPlan();
+  renderCountdown();
+  renderPlan();
+});
+
+function weekIndexForToday(){
+  const today = todayISO();
+  const idx = planWeeks.findIndex(w => today >= w.start && today <= w.end);
+  if(idx >= 0) return idx+1;
+  return today < PLAN_START ? 1 : planWeeks.length;
+}
+function completionKey(session, option){
+  return `${session.date}|${option}|${session.day}`;
+}
+function weekCompletionCount(week){
+  const option = weekOption(week.start);
+  return currentSessions(week).filter(s => state.planCompletion[completionKey(s, option)]).length;
+}
+
+function renderWeekStrip(){
+  const strip = document.getElementById("weekStrip");
+  strip.innerHTML = "";
+  planWeeks.forEach((w, idx)=>{
+    const weekNum = idx+1;
+    const chip = document.createElement("button");
+    const done = weekCompletionCount(w) === 7;
+    chip.className = "week-chip" + (weekNum===uiWeek?" active":"") + (done?" done":"");
+    chip.innerHTML = `<b>${weekNum}</b>${fmtShort(w.start)}`;
+    chip.title = `${fmtShort(w.start)} – ${fmtShort(w.end)} · ${w.phaseLabel}`;
+    chip.addEventListener("click", ()=>{ uiWeek = weekNum; editingSessionKey = null; renderPlan(); });
+    strip.appendChild(chip);
+  });
+}
+
+function sessionCardHTML(session, option, editable){
+  const done = !!state.planCompletion[completionKey(session, option)];
+  return { done };
+}
+
+function renderSessionList(target, sessions, option, editable){
+  target.innerHTML = "";
+  sessions.forEach((s)=>{
+    const done = !!state.planCompletion[completionKey(s, option)];
+    const card = document.createElement("div");
+    card.className = "session-card" + (done ? " complete" : "") + (editable ? "" : " other");
+    if(editable && editingSessionKey === s.editKey){
+      card.innerHTML = `
+        <div class="session-edit-form">
+          <div class="session-tag">${s.day} · ${fmtDay(s.date)}</div>
+          <label>Title</label>
+          <input type="text" class="edit-title" value="${escapeAttr(s.title)}">
+          <label>Details</label>
+          <textarea class="edit-detail">${escapeHtml(s.detail)}</textarea>
+          <div class="session-actions">
+            <button class="btn small save-session-btn">Save</button>
+            <button class="btn ghost small cancel-session-btn">Cancel</button>
+          </div>
+        </div>`;
+      card.querySelector(".save-session-btn").addEventListener("click", ()=>{
+        state.sessionEdits[s.editKey] = {
+          title: card.querySelector(".edit-title").value.trim() || s.title,
+          detail: card.querySelector(".edit-detail").value.trim() || s.detail
+        };
+        editingSessionKey = null;
+        saveState();
+        rebuildPlan();
+        renderPlan();
+      });
+      card.querySelector(".cancel-session-btn").addEventListener("click", ()=>{
+        editingSessionKey = null;
+        renderPlan();
+      });
+    } else {
+      card.innerHTML = `
+        <div class="session-head">
+          <div>
+            <div class="session-tag">${s.day} · ${fmtShort(s.date)} · Option ${option}</div>
+            <h3>${escapeHtml(s.title)}</h3>
+          </div>
+          <div class="session-actions">
+            ${editable ? `<button class="icon-btn edit-session-btn" aria-label="Edit session">✎</button>` : ""}
+            ${editable ? `<button class="complete-check${done?' on':''}">✓</button>` : ""}
+          </div>
+        </div>
+        <p class="session-detail">${escapeHtml(s.detail)}</p>`;
+      if(editable){
+        card.querySelector(".complete-check").addEventListener("click", ()=>{
+          const key = completionKey(s, option);
+          state.planCompletion[key] = !state.planCompletion[key];
+          saveState();
+          renderPlan();
+        });
+        card.querySelector(".edit-session-btn").addEventListener("click", ()=>{
+          editingSessionKey = s.editKey;
+          renderPlan();
+        });
+      }
+    }
+    target.appendChild(card);
+  });
+}
+
+function renderPlan(){
+  if(!planWeeks.length) rebuildPlan();
+  uiWeek = Math.min(Math.max(1, uiWeek), planWeeks.length);
+  renderWeekStrip();
+  const week = planWeeks[uiWeek-1];
+  const option = weekOption(week.start);
+  document.getElementById("planSpanNote").textContent = state.hyroxDate
+    ? `${planWeeks.length} weeks through HYROX`
+    : `${planWeeks.length} weeks · HYROX race TBD`;
+  const lr = week.longRun ? ` · Long run ${week.longRun.mi} mi${week.longRun.note ? " · "+week.longRun.note : ""}` : "";
+  document.getElementById("phaseCard").innerHTML = `
+    <div class="phase-card">
+      <div class="kicker">${escapeHtml(week.phaseLabel)} · ${escapeHtml(week.dates)}</div>
+      <h3>${escapeHtml(week.focus)}</h3>
+      <p>${escapeHtml(week.note)}</p>
+    </div>`;
+  document.getElementById("optionRow").innerHTML = `
+    <button class="opt-btn${option==='A'?' active':''}" data-opt="A">Option A<small>Friday long run</small></button>
+    <button class="opt-btn${option==='B'?' active':''}" data-opt="B">Option B<small>Friday quality run + lift with Sandy</small></button>`;
+  document.querySelectorAll("#optionRow .opt-btn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      state.weekOptions[week.start] = btn.dataset.opt;
+      saveState();
+      renderPlan();
+      renderCalendar();
+    });
+  });
+  document.getElementById("weekFocus").innerHTML =
+    `Week ${uiWeek} of ${planWeeks.length} · <b>${fmtShort(week.start)} – ${fmtShort(week.end)}</b> · Option ${option}${lr}`;
+  renderSessionList(document.getElementById("sessionList"), currentSessions(week), option, true);
+  const other = option === "A" ? "B" : "A";
+  document.getElementById("otherOptionSummary").textContent = `See Option ${other} for this week`;
+  renderSessionList(document.getElementById("otherSessionList"), otherSessions(week), other, false);
+}
+
+document.getElementById("jumpPlanTodayBtn").addEventListener("click", ()=>{
+  uiWeek = weekIndexForToday();
+  renderPlan();
+});
+
+function calWeekRange(weekIdx){
+  const w = planWeeks[weekIdx-1];
+  return { start: parseISO(w.start), end: parseISO(w.end) };
+}
+function blankDayEntry(){
+  return {id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), done:false, activity:"", duration:"", distance:"", pace:"", weight:"", reps:"", feeling:"", notes:""};
+}
+function getDayEntries(key){
+  const v = state.calendar[key];
+  if(Array.isArray(v)) return v;
+  if(v && typeof v === "object") return [Object.assign(blankDayEntry(), v)];
+  return [];
+}
+function addDayEntry(key){
+  const entries = getDayEntries(key);
+  entries.push(blankDayEntry());
+  state.calendar[key] = entries;
+  saveState();
+}
+function updateDayEntry(key, id, field, value){
+  const entries = getDayEntries(key);
+  const entry = entries.find(e=>e.id===id);
+  if(!entry) return;
+  entry[field] = value;
+  state.calendar[key] = entries;
+  saveState();
+}
+function deleteDayEntry(key, id){
+  state.calendar[key] = getDayEntries(key).filter(e=>e.id!==id);
+  saveState();
+}
+function renderCalWeekStrip(){
+  const strip = document.getElementById("calWeekStrip");
+  strip.innerHTML = "";
+  planWeeks.forEach((w, idx)=>{
+    const weekNum = idx+1;
+    let loggedCount = 0;
+    for(let i=0;i<7;i++){ if(getDayEntries(toISODate(addDays(parseISO(w.start), i))).length>0) loggedCount++; }
+    const chip = document.createElement("button");
+    chip.className = "week-chip" + (weekNum===uiCalWeek?" active":"") + (loggedCount===7?" done":"");
+    chip.innerHTML = `<b>${weekNum}</b>${fmtShort(w.start)}`;
+    chip.addEventListener("click", ()=>{ uiCalWeek = weekNum; renderCalendar(); });
+    strip.appendChild(chip);
+  });
+}
+function entryFieldsHTML(entry){
+  return `
+    <div class="entry-head">
+      <button class="complete-check${entry.done?' on':''}" data-action="toggle">✓</button>
+      <span class="entry-label">${entry.activity ? escapeHtml(entry.activity) : 'New entry'}</span>
+      <button class="icon-btn entry-delete" data-action="delete" aria-label="Delete entry">✕</button>
+    </div>
+    <div class="day-fields">
+      <div class="full">
+        <label>What did you do</label>
+        <input type="text" class="day-activity" placeholder="e.g. long run, yoga, Ultra Fit" value="${escapeAttr(entry.activity)}">
+      </div>
+      <div>
+        <label>Duration (min)</label>
+        <input type="number" min="0" class="day-duration" placeholder="45" value="${escapeAttr(entry.duration)}">
+      </div>
+      <div>
+        <label>Distance (mi)</label>
+        <input type="number" step="0.01" min="0" class="day-distance" placeholder="6.2" value="${escapeAttr(entry.distance)}">
+      </div>
+      <div>
+        <label>Pace (min/mi)</label>
+        <input type="text" class="day-pace" placeholder="9:20" value="${escapeAttr(entry.pace)}">
+      </div>
+      <div>
+        <label>Weight (kg/lb)</label>
+        <input type="text" class="day-weight" placeholder="e.g. 20kg" value="${escapeAttr(entry.weight)}">
+      </div>
+      <div>
+        <label>Reps / sets</label>
+        <input type="text" class="day-reps" placeholder="e.g. 4x12" value="${escapeAttr(entry.reps)}">
+      </div>
+      <div>
+        <label>Effort</label>
+        <select class="day-feeling">
+          <option value="">—</option>
+          <option value="Easy" ${entry.feeling==="Easy"?"selected":""}>Easy</option>
+          <option value="Moderate" ${entry.feeling==="Moderate"?"selected":""}>Moderate</option>
+          <option value="Hard" ${entry.feeling==="Hard"?"selected":""}>Hard</option>
+          <option value="Max effort" ${entry.feeling==="Max effort"?"selected":""}>Max effort</option>
+          <option value="Rest day" ${entry.feeling==="Rest day"?"selected":""}>Rest day</option>
+        </select>
+      </div>
+      <div class="full">
+        <label>Notes</label>
+        <textarea class="day-notes" placeholder="How it felt, anything to remember">${escapeHtml(entry.notes)}</textarea>
+      </div>
+    </div>`;
+}
+function wireEntryBlock(block, key, entry){
+  block.querySelector('[data-action="toggle"]').addEventListener("click", ()=>{
+    updateDayEntry(key, entry.id, "done", !entry.done);
+    renderCalendar();
+  });
+  block.querySelector('[data-action="delete"]').addEventListener("click", ()=>{
+    if(getDayEntries(key).length > 1 && !confirm("Delete this entry?")) return;
+    deleteDayEntry(key, entry.id);
+    renderCalendar();
+  });
+  block.querySelector(".day-activity").addEventListener("change", (e)=>{ updateDayEntry(key, entry.id, "activity", e.target.value.trim()); renderCalendar(); });
+  block.querySelector(".day-duration").addEventListener("change", (e)=> updateDayEntry(key, entry.id, "duration", e.target.value));
+  block.querySelector(".day-distance").addEventListener("change", (e)=> updateDayEntry(key, entry.id, "distance", e.target.value));
+  block.querySelector(".day-pace").addEventListener("change", (e)=> updateDayEntry(key, entry.id, "pace", e.target.value.trim()));
+  block.querySelector(".day-weight").addEventListener("change", (e)=> updateDayEntry(key, entry.id, "weight", e.target.value.trim()));
+  block.querySelector(".day-reps").addEventListener("change", (e)=> updateDayEntry(key, entry.id, "reps", e.target.value.trim()));
+  block.querySelector(".day-feeling").addEventListener("change", (e)=> updateDayEntry(key, entry.id, "feeling", e.target.value));
+  block.querySelector(".day-notes").addEventListener("change", (e)=> updateDayEntry(key, entry.id, "notes", e.target.value));
+}
+function plannedForDate(iso){
+  const week = planWeeks.find(w => iso >= w.start && iso <= w.end);
+  if(!week) return null;
+  const option = weekOption(week.start);
+  return currentSessions(week).find(s => s.date === iso) || null;
+}
+function renderCalendar(){
+  if(!planWeeks.length) return;
+  uiCalWeek = Math.min(Math.max(1, uiCalWeek), planWeeks.length);
+  renderCalWeekStrip();
+  document.getElementById("calSpanNote").textContent = `${planWeeks.length} weeks`;
+  const week = planWeeks[uiCalWeek-1];
+  document.getElementById("calWeekRange").innerHTML =
+    `Week ${uiCalWeek} of ${planWeeks.length} — <b>${fmtShort(week.start)} – ${fmtShort(week.end)}</b> · ${escapeHtml(week.phaseLabel)} · Option ${weekOption(week.start)}`;
+  const today = todayISO();
+  const list = document.getElementById("dayList");
+  list.innerHTML = "";
+  let loggedDayCount = 0;
+  for(let i=0;i<7;i++){
+    const date = addDays(parseISO(week.start), i);
+    const key = toISODate(date);
+    const entries = getDayEntries(key);
+    if(entries.length>0) loggedDayCount++;
+    const allDone = entries.length>0 && entries.every(e=>e.done);
+    const isToday = key === today;
+    const isRace = key === COLFAX_DATE || key === state.hyroxDate;
+    const planned = plannedForDate(key);
+    const card = document.createElement("div");
+    card.className = "day-card" + (isToday?" is-today":"") + (isRace?" is-race":"") + (allDone?" is-done":"");
+    card.innerHTML = `
+      <div class="day-head">
+        <div>
+          <div class="day-date"><span class="dow">${date.toLocaleDateString('en-US',{weekday:'short'})}</span>${date.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>
+          <span class="entry-count">${entries.length} ${entries.length===1?'entry':'entries'}</span>
+        </div>
+        ${isRace ? '<span class="day-badge race">Race day</span>' : (isToday ? '<span class="day-badge today">Today</span>' : '')}
+      </div>
+      ${planned ? `<p class="planned-line"><b>${escapeHtml(planned.title)}</b> — ${escapeHtml(planned.detail)}</p>` : ""}
+      <div class="entry-list"></div>
+      <button class="btn ghost small add-entry-btn">+ Add entry</button>`;
+    const entryList = card.querySelector(".entry-list");
+    if(entries.length === 0){
+      entryList.innerHTML = `<div class="empty-state">No entries yet for this day.</div>`;
+    } else {
+      entries.forEach(entry=>{
+        const block = document.createElement("div");
+        block.className = "entry-card";
+        block.innerHTML = entryFieldsHTML(entry);
+        wireEntryBlock(block, key, entry);
+        entryList.appendChild(block);
+      });
+    }
+    card.querySelector(".add-entry-btn").addEventListener("click", ()=>{
+      addDayEntry(key);
+      renderCalendar();
+    });
+    list.appendChild(card);
+  }
+  document.getElementById("calWeekStat").innerHTML = `<b>${loggedDayCount}</b>/7 days logged`;
+}
+document.getElementById("jumpTodayBtn").addEventListener("click", ()=>{
+  uiCalWeek = weekIndexForToday();
+  renderCalendar();
+});
+
+document.getElementById("trainerDate").value = new Date().toISOString().slice(0,10);
+document.getElementById("trainerForm").addEventListener("submit", (e)=>{
+  e.preventDefault();
+  const date = document.getElementById("trainerDate").value;
+  const text = document.getElementById("trainerNote").value.trim();
+  if(!text) return;
+  state.trainerNotes.push({
+    id: Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    date, text
+  });
+  saveState();
+  document.getElementById("trainerForm").reset();
+  document.getElementById("trainerDate").value = new Date().toISOString().slice(0,10);
+  renderTrainerNotes();
+});
+function renderTrainerNotes(){
+  const wrap = document.getElementById("trainerNotesWrap");
+  if(!state.trainerNotes || state.trainerNotes.length===0){
+    wrap.innerHTML = `<div class="empty-state">No trainer notes yet. Add your first one above.</div>`;
+    return;
+  }
+  const sorted = [...state.trainerNotes].sort((a,b)=> b.date.localeCompare(a.date) || (b.id > a.id ? 1 : -1));
+  wrap.innerHTML = sorted.map(n=>`
+    <div class="note-card">
+      <div class="note-head">
+        <span class="note-date">${parseISO(n.date).toLocaleDateString('en-US',{weekday:'short', month:'short', day:'numeric', year:'numeric'})}</span>
+        <button class="icon-btn note-delete" data-id="${n.id}" aria-label="Delete note">✕</button>
+      </div>
+      <div class="note-body">${escapeHtml(n.text)}</div>
+    </div>`).join("");
+  wrap.querySelectorAll(".note-delete").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      if(!confirm("Delete this note?")) return;
+      state.trainerNotes = state.trainerNotes.filter(n=>n.id !== btn.dataset.id);
+      saveState();
+      renderTrainerNotes();
+    });
+  });
+}
+
+function populateExerciseSelect(sel){
+  sel.innerHTML = "";
+  ALL_EXERCISES.forEach(e=>{
+    const opt = document.createElement("option");
+    opt.value = e.key;
+    opt.textContent = e.dist ? `${e.name} (${e.dist})` : e.name;
+    sel.appendChild(opt);
+  });
+}
+function syncLogFields(){
+  const ex = exerciseByKey(document.getElementById("logExercise").value) || ALL_EXERCISES[0];
+  const isRun = ex.kind === "run";
+  const isYoga = ex.kind === "yoga";
+  document.getElementById("logDistanceWrap").classList.toggle("hidden", !isRun);
+  document.getElementById("logPaceWrap").classList.toggle("hidden", !isRun);
+  document.getElementById("logDurationWrap").classList.toggle("hidden", !isYoga);
+  document.getElementById("logTimeWrap").classList.toggle("hidden", isYoga);
+  document.getElementById("logTimeLabel").textContent = isRun ? "Time (mm:ss or h:mm:ss)" : "Time (mm:ss)";
+}
+populateExerciseSelect(document.getElementById("logExercise"));
+document.getElementById("logExercise").addEventListener("change", syncLogFields);
+syncLogFields();
+document.getElementById("logDate").value = new Date().toISOString().slice(0,10);
+document.getElementById("logForm").addEventListener("submit", (e)=>{
+  e.preventDefault();
+  const exercise = document.getElementById("logExercise").value;
+  const ex = exerciseByKey(exercise);
+  const date = document.getElementById("logDate").value;
+  const timeStr = document.getElementById("logTime").value.trim();
+  const distance = parseFloat(document.getElementById("logDistance").value);
+  const paceStr = document.getElementById("logPace").value.trim();
+  const duration = document.getElementById("logDuration").value;
+  const reps = document.getElementById("logReps").value.trim();
+  const notes = document.getElementById("logNotes").value.trim();
+  let seconds = clockToSec(timeStr);
+  let paceSec = clockToSec(paceStr);
+  if(ex.kind === "yoga"){
+    const mins = parseFloat(duration);
+    if(!mins){ alert("Enter yoga duration in minutes."); return; }
+    seconds = Math.round(mins * 60);
+  } else if(ex.kind === "run"){
+    if(seconds === null && paceSec && distance) seconds = Math.round(paceSec * distance);
+    if(seconds === null){ alert("Enter a run time, or pace plus distance."); return; }
+    if(!paceSec && distance) paceSec = Math.round(seconds / distance);
+  } else if(seconds === null){
+    alert("Enter time as mm:ss, e.g. 04:35");
+    return;
+  }
+  state.logs.push({
+    id: Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    exercise, date, seconds,
+    distance: isFinite(distance) ? distance : "",
+    pace: paceSec || "",
+    duration: duration || "",
+    reps, notes
+  });
+  saveState();
+  document.getElementById("logForm").reset();
+  document.getElementById("logDate").value = new Date().toISOString().slice(0,10);
+  syncLogFields();
+  renderLog();
+});
+
+document.getElementById("importToggle").addEventListener("click", ()=>{
+  document.getElementById("importHelp").classList.toggle("open");
+});
+function parseCSV(text){
+  const rows = [];
+  const lines = text.split(/\r\n|\n/).filter(l=>l.trim().length>0);
+  for(const line of lines){
+    const cells = [];
+    let cur = "", inQuotes = false;
+    for(let i=0;i<line.length;i++){
+      const c = line[i];
+      if(c === '"'){
+        if(inQuotes && line[i+1] === '"'){ cur += '"'; i++; }
+        else inQuotes = !inQuotes;
+      } else if(c === ',' && !inQuotes){
+        cells.push(cur); cur = "";
+      } else cur += c;
+    }
+    cells.push(cur);
+    rows.push(cells.map(c=>c.trim()));
+  }
+  return rows;
+}
+function looksLikeDuration(str){
+  return /^\d{1,2}:\d{2}(:\d{2})?(\.\d+)?$/.test((str||"").trim());
+}
+let importRows = [];
+document.getElementById("garminFile").addEventListener("change", (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev)=>{
+    const rows = parseCSV(ev.target.result);
+    if(rows.length < 2){
+      document.getElementById("importPreviewWrap").innerHTML = `<div class="empty-state">Couldn't find any data rows in that file.</div>`;
+      return;
+    }
+    const header = rows[0];
+    const dataRows = rows.slice(1);
+    let timeColIdx = -1, bestScore = 0;
+    for(let c=0;c<header.length;c++){
+      let score = 0;
+      dataRows.forEach(r=>{ if(looksLikeDuration(r[c])) score++; });
+      if(score > bestScore){ bestScore = score; timeColIdx = c; }
+    }
+    importRows = dataRows.map((r, i)=>({
+      raw: r,
+      label: r[0] || `Row ${i+1}`,
+      timeStr: timeColIdx >= 0 ? r[timeColIdx] : ""
+    }));
+    renderImportPreview(header, timeColIdx);
+  };
+  reader.readAsText(file);
+});
+function renderImportPreview(header, guessedTimeColIdx){
+  const wrap = document.getElementById("importPreviewWrap");
+  const raceLen = RACE_SEQUENCE.length;
+  const rowCountMatches = importRows.length === raceLen;
+  let colPicker = `<div class="import-actions">
+    <label for="importTimeCol">Time column</label>
+    <select id="importTimeCol">${header.map((h,i)=>`<option value="${i}" ${i===guessedTimeColIdx?'selected':''}>${h||('Column '+(i+1))}</option>`).join("")}</select>
+    <label for="importDate">Date</label>
+    <input type="date" id="importDate" value="${new Date().toISOString().slice(0,10)}">
+  </div>`;
+  let tableRows = importRows.map((row, i)=>{
+    const guessExercise = rowCountMatches ? RACE_SEQUENCE[i].key : STATIONS[i % STATIONS.length].key;
+    const opts = ALL_EXERCISES.map(ex=>`<option value="${ex.key}" ${ex.key===guessExercise?'selected':''}>${ex.name}</option>`).join("");
+    return `<tr data-idx="${i}">
+      <td><input type="checkbox" class="import-include" checked></td>
+      <td>${escapeHtml(row.label)}</td>
+      <td><span class="import-time-preview">${escapeHtml(row.timeStr || '—')}</span></td>
+      <td><select class="import-exercise">${opts}</select></td>
+    </tr>`;
+  }).join("");
+  wrap.innerHTML = `
+    ${colPicker}
+    <div class="table-scroll">
+    <table class="import-table">
+      <thead><tr><th></th><th>Lap / row</th><th>Time</th><th>Assign to</th></tr></thead>
+      <tbody>${tableRows}</tbody>
+    </table>
+    </div>
+    <div class="import-actions">
+      <button class="btn" id="importCommitBtn">Import checked rows</button>
+      <span style="color:var(--steel);font-size:12px;">${rowCountMatches ? 'Row count matches a full race — exercises pre-assigned in order.' : 'Check the exercise assigned to each row before importing.'}</span>
+    </div>`;
+  document.getElementById("importTimeCol").addEventListener("change", (e)=>{
+    const colIdx = parseInt(e.target.value, 10);
+    document.querySelectorAll("#importPreviewWrap tbody tr").forEach(tr=>{
+      const idx = parseInt(tr.dataset.idx, 10);
+      const val = importRows[idx].raw[colIdx] || "—";
+      importRows[idx].timeStr = importRows[idx].raw[colIdx] || "";
+      tr.querySelector(".import-time-preview").textContent = val;
+    });
+  });
+  document.getElementById("importCommitBtn").addEventListener("click", ()=>{
+    const date = document.getElementById("importDate").value || new Date().toISOString().slice(0,10);
+    let added = 0, skipped = 0;
+    document.querySelectorAll("#importPreviewWrap tbody tr").forEach(tr=>{
+      const idx = parseInt(tr.dataset.idx, 10);
+      if(!tr.querySelector(".import-include").checked) return;
+      const exercise = tr.querySelector(".import-exercise").value;
+      const seconds = clockToSec(importRows[idx].timeStr);
+      if(seconds === null){ skipped++; return; }
+      state.logs.push({
+        id: Date.now().toString(36)+Math.random().toString(36).slice(2,6)+idx,
+        exercise, date, seconds, reps:"", notes:"Imported from Garmin"
+      });
+      added++;
+    });
+    saveState();
+    renderLog();
+    document.getElementById("garminFile").value = "";
+    document.getElementById("importPreviewWrap").innerHTML = `<div class="empty-state">Imported ${added} entr${added===1?'y':'ies'}${skipped?`, skipped ${skipped} row(s) with an unreadable time`:''}.</div>`;
+  });
+}
+
+function bestTimeFor(exerciseKey){
+  const entries = state.logs.filter(l=>l.exercise===exerciseKey && l.seconds);
+  if(entries.length===0) return null;
+  return entries.reduce((min,l)=> l.seconds < min ? l.seconds : min, Infinity);
+}
+function bestPaceFor(exerciseKey){
+  const entries = state.logs.filter(l=>l.exercise===exerciseKey && l.pace);
+  if(entries.length===0) return null;
+  return entries.reduce((min,l)=> l.pace < min ? l.pace : min, Infinity);
+}
+function prLabel(ex){
+  if(ex.kind === "run"){
+    const pace = bestPaceFor(ex.key);
+    if(pace) return formatPace(pace);
+    const best = bestTimeFor(ex.key);
+    return best===null ? "—" : secToClock(best);
+  }
+  if(ex.kind === "yoga"){
+    const entries = state.logs.filter(l=>l.exercise===ex.key && l.seconds);
+    if(!entries.length) return "—";
+    const longest = entries.reduce((max,l)=> l.seconds > max ? l.seconds : max, 0);
+    return Math.round(longest/60) + " min";
+  }
+  const best = bestTimeFor(ex.key);
+  return best===null ? "—" : secToClock(best);
+}
+function renderPrStrip(){
+  const strip = document.getElementById("prStrip");
+  strip.innerHTML = "";
+  ALL_EXERCISES.forEach(e=>{
+    const label = prLabel(e);
+    const card = document.createElement("div");
+    card.className = "pr-card";
+    card.innerHTML = `<div class="pname">${e.name}</div><div class="ptime${label==='—'?' empty':''}">${label}</div>`;
+    strip.appendChild(card);
+  });
+}
+function logMetric(l){
+  const ex = exerciseByKey(l.exercise);
+  if(ex && ex.kind === "run"){
+    const bits = [];
+    if(l.distance) bits.push(l.distance + " mi");
+    if(l.seconds) bits.push(secToClock(l.seconds));
+    if(l.pace) bits.push(formatPace(l.pace));
+    return bits.join(" · ") || "—";
+  }
+  if(ex && ex.kind === "yoga") return l.seconds ? Math.round(l.seconds/60) + " min" : "—";
+  return l.seconds ? secToClock(l.seconds) : "—";
+}
+function renderLogTable(){
+  const wrap = document.getElementById("logTableWrap");
+  if(state.logs.length === 0){
+    wrap.innerHTML = `<div class="empty-state">No workouts logged yet. Add your first time above.</div>`;
+    return;
+  }
+  const sorted = [...state.logs].sort((a,b)=> b.date.localeCompare(a.date));
+  const rows = sorted.map(l=>{
+    const ex = exerciseByKey(l.exercise);
+    const best = bestTimeFor(l.exercise);
+    const isPR = ex && ex.kind !== "yoga" && l.seconds && l.seconds === best;
+    return `<tr class="${isPR?'is-pr':''}">
+      <td>${l.date}</td>
+      <td>${exerciseName(l.exercise)}</td>
+      <td class="time">${logMetric(l)}${isPR?' · PR':''}</td>
+      <td>${escapeHtml(l.reps||'')}</td>
+      <td>${escapeHtml(l.notes||'')}</td>
+      <td><button class="btn ghost small" data-id="${l.id}">Delete</button></td>
+    </tr>`;
+  }).join("");
+  wrap.innerHTML = `<table class="log-table">
+    <thead><tr><th>Date</th><th>Type</th><th>Result</th><th>Reps/load</th><th>Notes</th><th></th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+  wrap.querySelectorAll("button[data-id]").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      state.logs = state.logs.filter(l=>l.id !== b.dataset.id);
+      saveState();
+      renderLog();
+    });
+  });
+}
+function renderLog(){
+  renderPrStrip();
+  renderLogTable();
+}
+
+let sim = { running:false, segmentIndex:0, segStartMs:0, totalStartMs:0, pausedTotalMs:0, pausedSegMs:0, splits:[], interval:null };
+function renderCourseMap(){
+  const map = document.getElementById("courseMap");
+  map.innerHTML = "";
+  RACE_SEQUENCE.forEach((seg, i)=>{
+    const cp = document.createElement("div");
+    cp.className = "cp " + seg.type + (i===sim.segmentIndex && sim.running ? " active" : "") + (i<sim.segmentIndex ? " done":"");
+    cp.innerHTML = `<div class="line"></div><div class="dot"></div><div class="cplabel">${seg.type==='run'?'R'+seg.label.slice(-1):seg.label}</div>`;
+    map.appendChild(cp);
+  });
+}
+function updateSimDisplay(){
+  const seg = RACE_SEQUENCE[sim.segmentIndex];
+  document.getElementById("simCurrent").textContent = `${seg.label}${seg.dist ? ' · '+seg.dist : ''}`;
+  document.getElementById("simTag").textContent = sim.running ? "IN PROGRESS" : (sim.segmentIndex===0 && sim.splits.length===0 ? "READY" : "PAUSED");
+}
+function tick(){
+  const now = Date.now();
+  const segMs = sim.pausedSegMs + (now - sim.segStartMs);
+  const totalMs = sim.pausedTotalMs + (now - sim.totalStartMs);
+  document.getElementById("simTimer").textContent = msToClock(segMs);
+  document.getElementById("simTotal").textContent = "Total " + msToClock(totalMs);
+}
+document.getElementById("simStartBtn").addEventListener("click", ()=>{
+  const now = Date.now();
+  if(!sim.running){
+    sim.running = true;
+    sim.segStartMs = now;
+    if(sim.splits.length===0 && sim.segmentIndex===0) sim.totalStartMs = now;
+    else { sim.totalStartMs = now - sim.pausedTotalMs; sim.pausedTotalMs = 0; }
+    sim.interval = setInterval(tick, 100);
+    document.getElementById("simStartBtn").textContent = "Pause";
+    document.getElementById("simNextBtn").disabled = false;
+  }else{
+    sim.running = false;
+    clearInterval(sim.interval);
+    const now2 = Date.now();
+    sim.pausedSegMs += now2 - sim.segStartMs;
+    sim.pausedTotalMs += now2 - sim.totalStartMs;
+    document.getElementById("simStartBtn").textContent = "Resume";
+  }
+  renderCourseMap();
+  updateSimDisplay();
+});
+document.getElementById("simNextBtn").addEventListener("click", ()=>{
+  if(!sim.running) return;
+  const now = Date.now();
+  const segMs = sim.pausedSegMs + (now - sim.segStartMs);
+  const seg = RACE_SEQUENCE[sim.segmentIndex];
+  sim.splits.push({label: seg.label, ms: segMs});
+  renderSplits();
+  if(sim.segmentIndex === RACE_SEQUENCE.length - 1){
+    sim.running = false;
+    clearInterval(sim.interval);
+    const totalMs = sim.pausedTotalMs + (now - sim.totalStartMs);
+    document.getElementById("simTag").textContent = "FINISHED";
+    document.getElementById("simStartBtn").textContent = "Start";
+    document.getElementById("simNextBtn").disabled = true;
+    if(confirm(`Race finished! Total time ${msToClock(totalMs)}. Save this as a log entry?`)){
+      state.logs.push({
+        id: Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+        exercise:"fullrace", date:new Date().toISOString().slice(0,10),
+        seconds: Math.round(totalMs/1000), reps:"", notes:"Full race simulation"
+      });
+      saveState();
+    }
+    return;
+  }
+  sim.segmentIndex++;
+  sim.pausedSegMs = 0;
+  sim.segStartMs = now;
+  renderCourseMap();
+  updateSimDisplay();
+});
+document.getElementById("simResetBtn").addEventListener("click", ()=>{
+  sim.running = false;
+  clearInterval(sim.interval);
+  sim = {running:false, segmentIndex:0, segStartMs:0, totalStartMs:0, pausedTotalMs:0, pausedSegMs:0, splits:[], interval:null};
+  document.getElementById("simTimer").textContent = "00:00.0";
+  document.getElementById("simTotal").textContent = "Total 00:00.0";
+  document.getElementById("simStartBtn").textContent = "Start";
+  document.getElementById("simNextBtn").disabled = true;
+  renderCourseMap();
+  updateSimDisplay();
+  renderSplits();
+});
+function renderSplits(){
+  const box = document.getElementById("splitsBox");
+  if(sim.splits.length===0){ box.innerHTML = `<div class="empty-state">Splits will appear here as you move through the course.</div>`; return; }
+  box.innerHTML = sim.splits.map(s=>`<div class="split-row"><span class="sname">${s.label}</span><span class="stime">${msToClock(s.ms)}</span></div>`).join("");
+}
+
+let chartInstance = null;
+function populateChartSelect(){
+  const sel = document.getElementById("chartExercise");
+  sel.innerHTML = "";
+  const keysWithLogs = ALL_EXERCISES.filter(e=> state.logs.some(l=>l.exercise===e.key));
+  const options = keysWithLogs.length ? keysWithLogs : ALL_EXERCISES;
+  options.forEach(e=>{
+    const opt = document.createElement("option");
+    opt.value = e.key; opt.textContent = e.name;
+    sel.appendChild(opt);
+  });
+}
+document.getElementById("chartExercise").addEventListener("change", renderChart);
+function renderChart(){
+  const key = document.getElementById("chartExercise").value;
+  const ex = exerciseByKey(key);
+  const entries = state.logs.filter(l=>l.exercise===key).sort((a,b)=>a.date.localeCompare(b.date));
+  const ctx = document.getElementById("progressChart");
+  if(chartInstance) chartInstance.destroy();
+  if(typeof Chart === "undefined") return;
+  if(!entries.length){
+    ctx.getContext("2d").clearRect(0,0,ctx.width,ctx.height);
+    return;
+  }
+  const usePace = ex && ex.kind === "run" && entries.some(e=>e.pace);
+  const data = entries.map(e => usePace ? (e.pace || null) : e.seconds);
+  chartInstance = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: entries.map(e=>e.date),
+      datasets: [{
+        label: exerciseName(key),
+        data,
+        borderColor: "#ff5a1f",
+        backgroundColor: "rgba(255,90,31,0.15)",
+        tension: 0.25,
+        pointRadius: 4,
+        pointBackgroundColor: "#ff5a1f"
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {display:false},
+        tooltip: { callbacks: { label: (c)=> usePace ? formatPace(c.parsed.y) : (ex && ex.kind==="yoga" ? Math.round(c.parsed.y/60)+" min" : secToClock(c.parsed.y)) } }
+      },
+      scales: {
+        x: { ticks:{color:"#9b988c"}, grid:{color:"#3a372e"} },
+        y: { ticks:{color:"#9b988c", callback:(v)=> usePace ? formatPace(v) : (ex && ex.kind==="yoga" ? Math.round(v/60)+"m" : secToClock(v))}, grid:{color:"#3a372e"} }
+      }
+    }
+  });
+}
+function renderProgress(){
+  const totalSessions = planWeeks.length * 7;
+  const doneSessions = Object.values(state.planCompletion).filter(Boolean).length;
+  document.getElementById("statRow").innerHTML = `
+    <div class="stat-box"><div class="n">${doneSessions}/${totalSessions}</div><div class="l">sessions completed</div></div>
+    <div class="stat-box"><div class="n">${state.logs.length}</div><div class="l">workouts logged</div></div>
+    <div class="stat-box"><div class="n">${COLFAX_DATE}</div><div class="l">Colfax Half</div></div>
+    <div class="stat-box"><div class="n">${state.hyroxDate || 'TBD'}</div><div class="l">HYROX</div></div>`;
+  populateChartSelect();
+  renderChart();
+  const grid = document.getElementById("prGrid");
+  grid.innerHTML = "";
+  ALL_EXERCISES.forEach(e=>{
+    const label = prLabel(e);
+    const card = document.createElement("div");
+    card.className = "pr-card";
+    card.innerHTML = `<div class="pname">${e.name}</div><div class="ptime${label==='—'?' empty':''}">${label}</div>`;
+    grid.appendChild(card);
+  });
+}
+
+function renderReference(){
+  const maxMi = Math.max(...LONG_RUNS.map(r=>r.mi));
+  const bars = LONG_RUNS.map(r => `<span title="${r.week}: ${r.mi} mi" style="height:${Math.round((r.mi/maxMi)*100)}%"></span>`).join("");
+  document.getElementById("referenceWrap").innerHTML = `
+    <div class="ref-block warn-box">
+      <h3>Hamstring guardrails</h3>
+      <p>Discomfort of 0–3 out of 10 during a session is OK if it doesn't change how you run. Stop the session for a sharp pull or a sudden grab. If stiffness the next morning is clearly worse than usual, repeat the previous week's loads or swap the next hard session for an easy run or mobility. No all-out sprinting in January, and no deep lunges on tired legs.</p>
+    </div>
+    <div class="ref-block">
+      <h3>The plan at a glance</h3>
+      <p>Your week is built on Monday 9 AM Ultra Fit and Wednesday Alpha Olympic lifting. Pick either version of the weekend each week; Monday through Thursday stay the same. The Colfax Half Marathon is Sunday, May 16, 2027, starting at 6:30 AM in City Park.</p>
+      <div class="table-scroll"><table class="ref-table">
+        <thead><tr><th>Day</th><th>Option A</th><th>Option B</th></tr></thead>
+        <tbody>
+          <tr><td>Mon</td><td>Ultra Fit, 9 AM</td><td>Ultra Fit, 9 AM</td></tr>
+          <tr><td>Tue</td><td>Easy run + yoga</td><td>Easy run + yoga</td></tr>
+          <tr><td>Wed</td><td>Alpha Olympic lifting</td><td>Alpha Olympic lifting</td></tr>
+          <tr><td>Thu</td><td>Rest</td><td>Rest</td></tr>
+          <tr><td>Fri</td><td>Long run</td><td>Quality run + lift with Sandy</td></tr>
+          <tr><td>Sat</td><td>Lift with Sandy + yoga</td><td>Rest + yoga</td></tr>
+          <tr><td>Sun</td><td>Quality run</td><td>Long run</td></tr>
+        </tbody>
+      </table></div>
+      <p>Lifting with Sandy focuses on upper body, core and carries, so it doesn't tire your legs before a long run. Before lifting with Sandy, a short HYROX station session follows your warm-up; from mid-June, the HYROX block also adds a dedicated station day.</p>
+      <div class="table-scroll"><table class="ref-table">
+        <thead><tr><th>Phase</th><th>Dates</th><th>Focus</th></tr></thead>
+        <tbody>
+          <tr><td>Base and ramp</td><td>Jan 4 – Jan 31</td><td>Reload and speed, hamstring-safe</td></tr>
+          <tr><td>Build</td><td>Feb 1 – Mar 28</td><td>Tempo, longer runs</td></tr>
+          <tr><td>Specific and peak</td><td>Mar 29 – May 2</td><td>Half-marathon pace</td></tr>
+          <tr><td>Taper</td><td>May 3 – May 16</td><td>Freshen up, race May 16</td></tr>
+          <tr><td>Recovery</td><td>May 17 – Jun 13</td><td>Easy weeks</td></tr>
+          <tr><td>HYROX block</td><td>Jun 14 onward</td><td>Race TBD</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="ref-block">
+      <h3>Weekly long run</h3>
+      <p>Miles. Run Friday in Option A, Sunday in Option B. Race week ends with the half on Sunday, May 16.</p>
+      <div class="mile-bar">${bars}</div>
+      <div class="table-scroll"><table class="ref-table">
+        <thead><tr><th>Week of</th><th>Fri / Sun run</th><th>Note</th></tr></thead>
+        <tbody>${LONG_RUNS.map(r=>`<tr><td>${r.week}</td><td>${r.mi} mi</td><td>${r.note || r.phase}</td></tr>`).join("")}</tbody>
+      </table></div>
+    </div>
+    <div class="ref-block">
+      <h3>Class add-ons</h3>
+      <div class="ref-row"><b>Mon · Ultra Fit, 15–20 min extra</b>Arrive early for a short ski or row session before class. After class, do Nordics, Copenhagen side planks and wall balls.</div>
+      <div class="ref-row"><b>Wed · Alpha Olympic lifting, 20–25 min after</b>Keep the squat rack for squats, slow Romanian deadlifts, step-ups or split squats, and pulling plus triceps work. Step-ups and split squats stand in for sandbag lunges until your hamstring is fully back.</div>
+      <div class="ref-row"><b>Keep it moderate</b>Keep Wednesday's extra leg work moderate so your Friday quality run or lift with Sandy feels fresh. Cut the add-ons to light or none in taper weeks and follow the hamstring guardrails above.</div>
+    </div>
+    <div class="ref-block">
+      <h3>Hamstring work, progressed</h3>
+      <div class="ref-row"><b>Jan 1–2 · Assisted Nordics</b>Band-assisted or hands ready to catch, 3–4 second lowering. After Monday Ultra Fit, 3 × 4–6 with band assistance.</div>
+      <div class="ref-row"><b>Jan 3–4 · Nordics</b>Less assistance, 2–3 × 5. Add single-leg Romanian deadlifts with light dumbbells or a band.</div>
+      <div class="ref-row"><b>Feb–Mar · Full Nordics</b>3 × 5 unassisted if controlled, plus slider or ball hamstring curls.</div>
+      <div class="ref-row"><b>Apr–May · Maintain</b>3 × 4–6 Nordics after Monday Ultra Fit until taper. Cut to light or none in taper weeks, and don't add new hamstring exercises then.</div>
+      <div class="ref-row"><b>Lunges · Lunge progression</b>Reverse lunges and split squats first, then bodyweight walking lunges, then light dumbbells, then sandbag. Stop a set when depth or control slips.</div>
+    </div>
+    <div class="ref-block">
+      <h3>Life Time Denver West classes</h3>
+      <div class="ref-row"><b>Mon · Ultra Fit: Sprint + Balance, 9:00–10:00 AM</b>On the public schedule for Mon, Dec 28, in the GTX Space. Sprint intervals plus strength, stability and balance.</div>
+      <div class="ref-row"><b>Wed · Alpha Olympic lifting</b>Time per Life Time app.</div>
+      <div class="ref-row"><b>Sat · Unstuck: Hip + Hamstring Mobility Workshop, 8:30 AM</b>Listed on Sat, Jan 2.</div>
+      <p>These times come from the Life Time Denver West class schedule for the holiday week of Sunday, Dec 27, 2026 through Saturday, Jan 2, 2027. Times for the week starting Jan 4 are not confirmed, so check the Life Time app before booking.</p>
+    </div>
+    <div class="ref-block">
+      <h3>Yoga at Denver West</h3>
+      <p>Plan on two classes: Tuesday on your easy-run day, and Saturday. In Option A, pair Saturday yoga with your lift with Sandy; in Option B, Saturday is a rest day. Surrender Yin is slow, low-heat yoga with long-held stretches, and Root Hatha is a slower foundational class. Keep hamstring stretches mild and never push into pain.</p>
+      <div class="ref-row"><b>Tue · Surrender Yin, 12:00 PM or 4:30 PM</b>First pick for the easy-run day.</div>
+      <div class="ref-row"><b>Sat · Surrender Yin, 10:45 AM</b>Second pick, for either option.</div>
+      <div class="ref-row"><b>Sun · Surrender Yin + BE, 5:15 PM</b>Alternative after a Sunday run. Also Flow Vinyasa, high heat, at 11:00 AM and 4:00 PM.</div>
+      <p>Treat Warrior Sculpt as an extra workout rather than a recovery class. Yoga times shown are from the week of Dec 27, 2026. If a double session on Friday doesn't suit you, use Option A that week.</p>
+    </div>
+    <div class="ref-block">
+      <h3>HYROX, race TBD</h3>
+      <p>This block is built from your 2026 calendar and logs, labeled here as your 2026 HYROX log. No next Denver HYROX has been announced. The closest posted 2027 races are Phoenix (Feb 25–28), Las Vegas (Mar 12–14) and San Diego (May 13–16). In 2026 your week usually had Monday Ultra Fit, often followed by kettlebell swings and sled pushes, Tuesday GTX or running, Wednesday Alpha, Thursday yoga, and Friday long runs or race simulations. Wall balls and extra strength work usually came after class.</p>
+      <p>Ordered as your coach set it: short warm-up, then ski, row, run or burpee broad jumps, then your normal class, then 2–3 strength moves related to that class.</p>
+    </div>
+    <div class="ref-block">
+      <h3>2026 benchmarks to beat</h3>
+      <div class="ref-row"><b>Ski · 5 × 500 m at 2:20 or faster</b>1 min rest between rounds. Aim to hold every round at or under 2:20.</div>
+      <div class="ref-row"><b>Row · 5 × 500 m at 2:00 or faster</b>Keep the same 1 min rest and steady splits.</div>
+      <div class="ref-row"><b>Run · 5 × 400 m at 1 km race pace</b>Run at your 1 km race pace or about 5% faster. The goal is repeating the same pace.</div>
+      <div class="ref-row"><b>Burpees · 50 burpees for time</b>Recover fully after the preceding station work, then record your time.</div>
+      <div class="ref-row"><b>Wall balls · 100 for time, 1–2 times a week</b>Do these after a class or other workout. Use repeatable sets, such as 20, 20, 15, 15, 15, 15.</div>
+      <div class="ref-row"><b>Couplets · Run and burpee couplets</b>Alternate runs and burpees with no rest between them, as in your October 500 m run-to-station rounds.</div>
+    </div>
+    <div class="ref-block">
+      <h3>Technique cues</h3>
+      <div class="ref-row"><b>Burpee broad jumps</b>Swing your arms to drive each jump and keep your eyes up.</div>
+      <div class="ref-row"><b>Wall balls</b>Drive powerfully through your legs before pressing the ball.</div>
+      <div class="ref-row"><b>Lunges and burpees</b>Settle into a steady pacing rhythm instead of starting fast and breaking it up.</div>
+      <div class="ref-row"><b>Transitions</b>Move straight into the next station; time lost between stations slowed a September 2026 simulation.</div>
+    </div>
+    <div class="ref-block">
+      <h3>Sandbag lunges and hamstrings</h3>
+      <div class="table-scroll"><table class="ref-table">
+        <thead><tr><th>Stage</th><th>Lunges</th><th>Load</th></tr></thead>
+        <tbody>
+          <tr><td>Weeks 1–2</td><td>3 × 20 m reverse or walking</td><td>Bodyweight</td></tr>
+          <tr><td>Weeks 3–4</td><td>4 × 20 m walking</td><td>Light sandbag</td></tr>
+          <tr><td>Weeks 5–6</td><td>2 × 40 m walking</td><td>Light sandbag</td></tr>
+          <tr><td>Weeks 7–8</td><td>2 × 50 m walking</td><td>Moderate sandbag</td></tr>
+          <tr><td>Weeks 9+</td><td>75 m, then 100 m</td><td>Race-weight sandbag</td></tr>
+        </tbody>
+      </table></div>
+      <p>Add volume or load, not both at once. Start mostly with fresh lunge sets. You pulled your hamstring on sandbag lunges at the November 2026 race, so treat a lunge set after running or other stations as a test: stop if your stride shortens, your knee control slips, or the hamstring goes above 3/10, and repeat that stage the following week.</p>
+      <p>Keep eccentric work going twice a week: slow Nordics after Monday Ultra Fit and slow Romanian deadlifts after Wednesday Alpha. If Tuesday's Nordics add too much fatigue, do only the eccentric leg curls and hip slides that day.</p>
+    </div>
+    <div class="ref-block">
+      <h3>Full race simulations</h3>
+      <p>Baseline from your 2026 HYROX log, before the Nov 14, 2026 Denver race.</p>
+      <div class="table-scroll"><table class="ref-table">
+        <thead><tr><th>2026 sim</th><th>Time</th></tr></thead>
+        <tbody>
+          <tr><td>Sep 4</td><td>1:33:28</td></tr>
+          <tr><td>Sep 25</td><td>1:30:34</td></tr>
+          <tr><td>Oct 16</td><td>1:24:51</td></tr>
+          <tr><td>Oct 30</td><td>1:23:05 / 1:22:00</td></tr>
+        </tbody>
+      </table></div>
+      <p>Your best logged simulation was 1:22:00. Once your race date is set, plan three full simulations, as you did mostly on Fridays in 2026.</p>
+      <div class="ref-row"><b>7 wks out · Simulation 1</b>Full race at a controlled, steady effort. Note which stations and transitions cost time.</div>
+      <div class="ref-row"><b>4–5 wks out · Simulation 2</b>Two to three weeks after the first. Run at a strong, hard pace.</div>
+      <div class="ref-row"><b>2 wks out · Simulation 3</b>Go hard, close to race effort, and use the same food and fuel you plan to take on race day.</div>
+    </div>
+    <div class="ref-block">
+      <h3>HYROX taper</h3>
+      <div class="ref-row"><b>After the final simulation</b>Check your resting heart rate each morning and deload until it returns to your normal level.</div>
+      <div class="ref-row"><b>Once resting heart rate is normal</b>Train for 1–2 days, then take a lower-intensity deload day. Repeat until 3–5 days before the race, and deload again if resting heart rate rises.</div>
+      <div class="ref-row"><b>2–4 days before the race</b>Eat an extra 50–80 g of carbohydrates each day. Only deload or easy movement days: walking, light cycling or gentle yoga.</div>
+    </div>
+    <div class="ref-block">
+      <h3>Habits for 2027</h3>
+      <div class="ref-row"><b>AM · Meditate 5–10 min</b>Before coffee or on the drive-in routine, whatever sticks.</div>
+      <div class="ref-row"><b>PM · Meditate 5–10 min</b>Before bed, or right after the evening wind-down.</div>
+      <div class="ref-row"><b>Fuel · Protein at every meal</b>Aim for a palm-sized portion. In a deficit, keep carbs around the quality run, long run and Alpha so sessions stay strong.</div>
+      <div class="ref-row"><b>Weight · About 1–2 lb per week</b>If long runs start to feel flat or recovery drags, eat a bit more on hard days rather than pushing the deficit.</div>
+      <div class="ref-row"><b>Drinks · Cut back on alcohol</b>Easiest wins: skip drinks the night before Friday or Sunday long runs and Alpha, since alcohol hits sleep and recovery.</div>
+    </div>
+    <p style="color:var(--steel);font-size:12px;line-height:1.5;">Race date from runcolfax.org; class times from Life Time's Denver West schedule for the week of Dec 27, 2026. A training plan, not medical advice.</p>
+  `;
+}
+
+function rebuildPlan(){
+  planWeeks = generatePlan();
+  if(uiWeek > planWeeks.length) uiWeek = planWeeks.length;
+  if(uiCalWeek > planWeeks.length) uiCalWeek = planWeeks.length;
+}
+function renderAll(){
+  renderCountdown();
+  renderPlan();
+  renderLog();
+  renderCourseMap();
+  updateSimDisplay();
+  renderSplits();
+  renderTrainerNotes();
+  renderReference();
+}
+
+document.getElementById("resetAllBtn").addEventListener("click", async ()=>{
+  if(!confirm("This will erase your 2027 plan checks, logs, calendar entries, trainer notes, and HYROX race date. The 2026 tracker is not affected. Continue?")) return;
+  state = { hyroxDate:null, hyroxLocation:null, weekOptions:{}, planCompletion:{}, sessionEdits:{}, logs:[], calendar:{}, trainerNotes:[] };
+  await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+  scheduleGithubPush();
+  document.getElementById("hyroxDateInput").value = "";
+  document.getElementById("hyroxLocationInput").value = "";
+  editingSessionKey = null;
+  rebuildPlan();
+  uiWeek = weekIndexForToday();
+  uiCalWeek = uiWeek;
+  renderAll();
+  renderCalendar();
+});
+
+(async function init(){
+  await loadState();
+  rebuildPlan();
+  document.getElementById("hyroxDateInput").value = state.hyroxDate || "";
+  document.getElementById("hyroxLocationInput").value = state.hyroxLocation || "";
+  uiWeek = weekIndexForToday();
+  uiCalWeek = uiWeek;
+  renderAll();
+})();
+</script>
+</body>
+</html>
